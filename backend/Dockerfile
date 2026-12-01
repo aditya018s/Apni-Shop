@@ -21,4 +21,4 @@ COPY --from=build /app/target/*.jar app.jar
 COPY uploads ./uploads
 
 EXPOSE 8000
-ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8000} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "java -Xmx350m -Xms128m -XX:+UseSerialGC -Dserver.port=${PORT:-8000} -jar app.jar"]

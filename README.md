@@ -158,21 +158,22 @@ ApniShop/
 
 ## 🌐 Cloud Deployment Guide
 
-### 1. Cloud MySQL Database
-Create a free cloud MySQL database on **Aiven** (`aiven.io`) or **Railway** (`railway.app`) and note your JDBC connection string, username, and password.
+### 1. Cloud MySQL Database (100% Free, No Credit Card)
+Create a free MySQL-compatible database on **TiDB Cloud Starter** (`tidbcloud.com`) or **Clever Cloud** (`clever-cloud.com`) and note your JDBC connection string, username, and password.
 
-### 2. Backend Hosting (Render / Railway via Docker)
+### 2. Backend Hosting (Render Free Tier via Docker)
 - Create a **Web Service** connected to your GitHub repository.
 - Set **Root Directory** to `backend` and **Environment** to **Docker** (uses `backend/Dockerfile`).
+- Select the **Free ($0/month)** instance type (no credit card needed).
 - Add Environment Variables:
-  - `DB_URL` = `jdbc:mysql://<HOST>:<PORT>/<DB_NAME>?useSSL=true&allowPublicKeyRetrieval=true`
+  - `DB_URL` = `jdbc:mysql://<HOST>:4000/<DB_NAME>?useSSL=true&requireSSL=true`
   - `DB_USERNAME` = `<your-db-user>`
   - `DB_PASSWORD` = `<your-db-password>`
   - `JWT_SECRET` = `<long-random-64-char-secret>`
   - `CORS_ALLOWED_ORIGINS` = `https://your-frontend.vercel.app,http://localhost:5173`
 
-### 3. Frontend Hosting (Vercel)
-- Import your GitHub repository in **Vercel**.
+### 3. Frontend Hosting (Vercel Free Tier)
+- Import your GitHub repository in **Vercel** (`vercel.com`, no credit card needed).
 - Set **Root Directory** to `ecom`.
 - Framework Preset: **Vite** (`npm run build`, Output Directory: `dist`).
 - Add Environment Variables:
