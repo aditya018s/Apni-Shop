@@ -1,0 +1,158 @@
+import React from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Navbar from './component/Navbar'
+import Footer from './component/Footer'
+import HomePage from './pages/HomePage'
+import Aboutpage from './pages/Aboutpage'
+import ShopPage from './pages/ShopPage'
+import FeaturesPage from './pages/FeaturesPage'
+import TestimonialPage from './pages/TestimonialPage'
+import FaqPage from './pages/FaqPage'
+import ContactUsPage from './pages/ContactUsPage'
+
+import AdminHomePage from './pages/Admin/AdminHomePage'
+
+import AdminMaincategoryPage from './pages/Admin/Maincategory/AdminMaincategoryPage'
+import AdminMaincategoryCreatePage from './pages/Admin/Maincategory/AdminMaincategoryCreatePage'
+import AdminMaincategoryUpdatePage from './pages/Admin/Maincategory/AdminMaincategoryUpdatePage'
+
+import AdminSubcategoryPage from './pages/Admin/Subcategory/AdminSubcategoryPage'
+import AdminSubcategoryCreatePage from './pages/Admin/Subcategory/AdminSubcategoryCreatePage'
+import AdminSubcategoryUpdatePage from './pages/Admin/Subcategory/AdminSubCategoryUpdatePage'
+
+import AdminBrandPage from './pages/Admin/Brand/AdminBrandPage'
+import AdminBrandCreatePage from './pages/Admin/Brand/AdminBrandCreatePage'
+import AdminBrandUpdatePage from './pages/Admin/Brand/AdminBrandUpdatePage'
+
+import AdminFeaturesPage from './pages/Admin/Features/AdminFeaturesPage'
+import AdminFeaturesCreatePage from './pages/Admin/Features/AdminFeaturesCreatePage'
+import AdminFeaturesUpdatePage from './pages/Admin/Features/AdminFeaturesUpdatePage'
+
+import AdminFaqPage from './pages/Admin/Faq/AdminFaqPage'
+import AdminFaqCreatePage from './pages/Admin/Faq/AdminFaqCreatePage'
+import AdminFaqUpdatePage from './pages/Admin/Faq/AdminFaqUpdatePage'
+
+import AdminSettingPage from './pages/Admin/Setting/AdminSettingPage'
+
+import AdminProductPage from './pages/Admin/Product/AdminProductPage'
+import AdminProductCreatePage from './pages/Admin/Product/AdminProductCreatePage'
+import AdminProductUpdatePage from './pages/Admin/Product/AdminProductUpdatePage'
+import PrivacyPolicyPage from './pages/Policies/PrivacyPolicyPage'
+import RefundPolicyPage from './pages/Policies/RefundPolicyPage'
+import TermsConditionsPage from './pages/Policies/TermsConditionsPage'
+import ProductPage from './pages/ProductPage'
+import ErrorPage from './pages/ErrorPage'
+import SignupPage from './pages/User/SignupPage'
+import LoginPage from './pages/User/LoginPage'
+import ForgotPasswordPage from './pages/User/ForgotPasswordPage'
+import ProfilePage from './pages/User/ProfilePage'
+import CartPage from './pages/User/CartPage'
+import CheckoutPage from './pages/User/CheckoutPage'
+import OrderConfirmation from './component/User/OrderConfirmation'
+import AdminNewsletterPage from './pages/Admin/Newsletter/AdminNewsletter'
+import AdminCouponPage from './pages/Admin/Coupon/AdminCouponPage'
+import AdminContactUsPage from './pages/Admin/ContactUs/AdminContactUs'
+import AdminContactUsShowPage from './pages/Admin/ContactUs/AdminContactUsShowPage'
+import AdminCheckoutPage from './pages/Admin/Checkout/AdminCheckoutPage'
+import AdminCheckoutShowPage from './pages/Admin/Checkout/AdminCheckoutShowPage'
+import AdminUserPage from './pages/Admin/User/AdminUserPage'
+import AdminUserCreatePage from './pages/Admin/User/AdminUserCreatePage'
+import AdminUserUpdatePage from './pages/Admin/User/AdminUserUpdatePage'
+import ScrollToTop from './component/ScrollToTop'
+
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <Navbar />
+      <Routes>
+        <Route path='/' element={<HomePage />} />
+        <Route path='/about' element={<Aboutpage />} />
+        <Route path='/shop' element={<ShopPage />} />
+        <Route path='/features' element={<FeaturesPage />} />
+        <Route path='/testimonial' element={<TestimonialPage />} />
+        <Route path='/faq' element={<FaqPage />} />
+        <Route path='/contactus' element={<ContactUsPage />} />
+        <Route path='/product/:id' element={<ProductPage />} />
+
+        <Route path='/privacy-policy' element={<PrivacyPolicyPage />} />
+        <Route path='/refund-policy' element={<RefundPolicyPage />} />
+        <Route path='/tc' element={<TermsConditionsPage />} />
+        <Route path='/signup' element={<SignupPage />} />
+        <Route path='/login' element={<LoginPage />} />
+        <Route path='/forgot-password' element={<ForgotPasswordPage />} />
+
+        {
+          localStorage.getItem("login") ? <>
+
+            <Route path='/profile' element={<ProfilePage />} />
+            <Route path='/cart' element={<CartPage />} />
+            <Route path='/checkout' element={<CheckoutPage />} />
+            <Route path='/order-confirmation' element={<OrderConfirmation />} />
+
+          </> : null
+        }
+
+        {
+          localStorage.getItem("login") && localStorage.getItem("role") !== "user" ?
+            <>
+              <Route path='/admin' element={<AdminHomePage />} />
+
+              <Route path='/admin/maincategory' element={<AdminMaincategoryPage />} />
+              <Route path='/admin/maincategory/create' element={<AdminMaincategoryCreatePage />} />
+              <Route path='/admin/maincategory/update/:id' element={<AdminMaincategoryUpdatePage />} />
+
+              <Route path='/admin/subcategory' element={<AdminSubcategoryPage />} />
+              <Route path='/admin/subcategory/create' element={<AdminSubcategoryCreatePage />} />
+              <Route path='/admin/subcategory/update/:id' element={<AdminSubcategoryUpdatePage />} />
+
+              <Route path='/admin/brand' element={<AdminBrandPage />} />
+              <Route path='/admin/brand/create' element={<AdminBrandCreatePage />} />
+              <Route path='/admin/brand/update/:id' element={<AdminBrandUpdatePage />} />
+
+              <Route path='/admin/features' element={<AdminFeaturesPage />} />
+              <Route path='/admin/features/create' element={<AdminFeaturesCreatePage />} />
+              <Route path='/admin/features/update/:id' element={<AdminFeaturesUpdatePage />} />
+
+
+              <Route path='/admin/faq' element={<AdminFaqPage />} />
+              <Route path='/admin/faq/create' element={<AdminFaqCreatePage />} />
+              <Route path='/admin/faq/update/:id' element={<AdminFaqUpdatePage />} />
+
+
+
+              <Route path='/admin/product' element={<AdminProductPage />} />
+              <Route path='/admin/product/create' element={<AdminProductCreatePage />} />
+              <Route path='/admin/product/update/:id' element={<AdminProductUpdatePage />} />
+
+              <Route path='/admin/setting' element={<AdminSettingPage />} />
+
+              <Route path='/admin/newsletter' element={<AdminNewsletterPage />} />
+              <Route path='/admin/coupon' element={<AdminCouponPage />} />
+              <Route path='/admin/contactus' element={<AdminContactUsPage />} />
+              <Route path='/admin/contactus/show/:id' element={<AdminContactUsShowPage />} />
+
+              <Route path='/admin/checkout' element={<AdminCheckoutPage />} />
+              <Route path='/admin/checkout/show/:id' element={<AdminCheckoutShowPage />} />
+
+              {
+                localStorage.getItem("role") === "superadmin" ?
+                  <>
+                    <Route path='/admin/user' element={<AdminUserPage />} />
+                    <Route path='/admin/user/create' element={<AdminUserCreatePage />} />
+                    <Route path='/admin/user/update/:id' element={<AdminUserUpdatePage />} />
+
+                  </> : null
+              }
+
+
+            </> :
+            null
+        }
+        <Route path='/*' element={<ErrorPage />} />
+      </Routes>
+      <Footer />
+    </BrowserRouter>
+  )
+}
