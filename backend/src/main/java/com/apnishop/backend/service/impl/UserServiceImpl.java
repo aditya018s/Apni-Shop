@@ -78,6 +78,18 @@ public class UserServiceImpl implements UserService {
     public Map<String, Object> update(Long id, String name, String phone, String password, MultipartFile pic, User body) throws IOException {
         User user = repo.findById(id).orElseThrow();
         if (body != null) {
+            if (body.getEmail() != null && !body.getEmail().equalsIgnoreCase(user.getEmail())) {
+                if (repo.existsByEmail(body.getEmail())) {
+                    return Map.of("result", 0, "msg", "Email Address Already Taken");
+                }
+                user.setEmail(body.getEmail());
+            }
+            if (body.getUsername() != null && !body.getUsername().equalsIgnoreCase(user.getUsername())) {
+                if (repo.existsByUsername(body.getUsername())) {
+                    return Map.of("result", 0, "msg", "Username Already Taken");
+                }
+                user.setUsername(body.getUsername());
+            }
             if (body.getName() != null) user.setName(body.getName());
             if (body.getPhone() != null) user.setPhone(body.getPhone());
             if (body.getPassword() != null && !body.getPassword().isEmpty()) {

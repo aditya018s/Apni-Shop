@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { getSetting } from "../Redux/ActionCreators/SettingActionCreator"
-import { getNewsletter, createNewsletter } from "../Redux/ActionCreators/NewsletterActionCreator"
 
 export default function Footer() {
     let [settingData, setSettingData] = useState({
@@ -26,23 +25,29 @@ export default function Footer() {
 
 
     let SettingStateData = useSelector(state => state.SettingStateData)
-    let NewsletterStateData = useSelector(state => state.NewsletterStateData)
     let dispatch = useDispatch()
 
-    function postData(e){
+    async function postData(e){
         e.preventDefault()
         if(email==="" || email.length<13)
             setMessage("Please Enter The Valid Email Address")
         else{
-            let item =NewsletterStateData.find(x=>x.email===email)
-            if(item)
-                setMessage("This Email Address Is Already Registered With Us!")
-            else{
-                dispatch(createNewsletter({email:email,status:true}))
-                setMessage("Thanks To Subscribe Our Newsletter Service")
-                setEmail("")
+            try {
+                let res = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/newsletter`, {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ email: email.trim(), status: true })
+                })
+                let data = await res.json()
+                if (data.result === 1) {
+                    setMessage("Thanks To Subscribe Our Newsletter Service")
+                    setEmail("")
+                } else {
+                    setMessage(data.msg || "This Email Address Is Already Registered With Us!")
+                }
+            } catch {
+                setMessage("Unable to subscribe right now. Please try again.")
             }
-
         }
     }
 
@@ -67,10 +72,6 @@ export default function Footer() {
             }
         })()
     }, [SettingStateData.length])
-
-    useEffect(()=>{
-        (()=>dispatch(getNewsletter()))()
-    },[NewsletterStateData.length])
 
     return (
         <>

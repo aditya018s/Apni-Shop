@@ -82,14 +82,19 @@ export default function Cart({ title, selected }) {
         }
 
         // Fetch Razorpay Key
-        let keyRes = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/payment/key`)
+        let keyRes = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/payment/key`, {
+          headers: { "Authorization": `Bearer ${localStorage.getItem("token") || ""}` }
+        })
         let keyData = await keyRes.json()
         let razorpayKey = keyData.key
 
         // Create Order on backend
         let orderRes = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/payment/create-order`, {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
+          },
           body: JSON.stringify({
             amount: total,
             email: selected.deliveryAddress.email || ""
@@ -111,7 +116,10 @@ export default function Cart({ title, selected }) {
 
           await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/payment/verify`, {
             method: "POST",
-            headers: { "content-type": "application/json" },
+            headers: {
+              "content-type": "application/json",
+              "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
+            },
             body: JSON.stringify({
               razorpay_payment_id: "pay_test_" + Date.now(),
               razorpay_order_id: orderData.id,
@@ -155,7 +163,10 @@ export default function Cart({ title, selected }) {
             try {
               await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/payment/verify`, {
                 method: "POST",
-                headers: { "content-type": "application/json" },
+                headers: {
+                  "content-type": "application/json",
+                  "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
+                },
                 body: JSON.stringify({
                   razorpay_payment_id: response.razorpay_payment_id,
                   razorpay_order_id: response.razorpay_order_id,
@@ -225,7 +236,10 @@ export default function Cart({ title, selected }) {
     try {
       let res = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/coupon/apply`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
+        },
         body: JSON.stringify({ code: couponCode.trim(), amount: subtotal })
       })
       let resData = await res.json()

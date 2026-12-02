@@ -18,7 +18,7 @@ import AdminMaincategoryUpdatePage from './pages/Admin/Maincategory/AdminMaincat
 
 import AdminSubcategoryPage from './pages/Admin/Subcategory/AdminSubcategoryPage'
 import AdminSubcategoryCreatePage from './pages/Admin/Subcategory/AdminSubcategoryCreatePage'
-import AdminSubcategoryUpdatePage from './pages/Admin/Subcategory/AdminSubCategoryUpdatePage'
+import AdminSubcategoryUpdatePage from './pages/Admin/Subcategory/AdminSubcategoryUpdatePage'
 
 import AdminBrandPage from './pages/Admin/Brand/AdminBrandPage'
 import AdminBrandCreatePage from './pages/Admin/Brand/AdminBrandCreatePage'

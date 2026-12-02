@@ -32,34 +32,27 @@ export default function UpdateProfile({setOption}) {
         if(error)
             setShow(true)
         else{
-           let response= await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/user`)
-            response=await response.json()
-
-            let item=response.find(x=>x.id!==data.id && (x.username.toLocaleLowerCase()===data.username.toLocaleLowerCase()||x.email.toLocaleLowerCase()===data.email.toLocaleLowerCase()))
-            if(item){
-                setShow(true)
-                setErrorMessage({
-            ...error,
-            username:item.username.toLocaleLowerCase()===data.username.toLocaleLowerCase()?"Username Already Taken":"",
-            email:item.email.toLocaleLowerCase()===data.email.toLocaleLowerCase()?"Email Address Already Taken":'',
-            })
-        }
-        else{
             let response= await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/user/${localStorage.getItem("userid")}`,{
                 method:'PUT',
                 headers:{
-                    "content-type":"application/json"
+                    "content-type":"application/json",
+                    "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
                 },
                 body:JSON.stringify({...data})
             })
-                response=await response.json()
-                if(response)
-                  setOption("Profile")
-
-                else
-                    alert("Something Went Wrong!!!")
-
-        }
+            response=await response.json()
+            if(response && response.result === 1)
+                setOption("Profile")
+            else if(response && response.msg){
+                setShow(true)
+                setErrorMessage({
+                    ...errorMessage,
+                    username: response.msg.toLowerCase().includes("username") ? response.msg : "",
+                    email: response.msg.toLowerCase().includes("email") ? response.msg : "",
+                })
+            }
+            else
+                alert("Something Went Wrong!!!")
         }
     }
 
@@ -67,7 +60,8 @@ export default function UpdateProfile({setOption}) {
         (async()=>{
             let response=await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/user/${localStorage.getItem('userid')}`,{
             headers:{
-                "content-type":"application/json"
+                "content-type":"application/json",
+                "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
             }
             })
             response =await response.json()

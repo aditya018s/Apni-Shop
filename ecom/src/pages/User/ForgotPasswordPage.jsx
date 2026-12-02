@@ -7,7 +7,6 @@ export default function ForgotPasswordPage() {
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [debugOtp, setDebugOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -39,9 +38,6 @@ export default function ForgotPasswordPage() {
 
       if (resData.result === 1) {
         setSuccessMessage(resData.msg || "OTP has been sent to your email!");
-        if (resData.debugOtp) {
-          setDebugOtp(resData.debugOtp);
-        }
         setStep(2);
       } else {
         setErrorMessage(resData.msg || "No account found with this email.");
@@ -143,14 +139,6 @@ export default function ForgotPasswordPage() {
                 <div className="alert alert-success py-2" role="alert">
                   <i className="bi bi-check-circle-fill me-2"></i>
                   {successMessage}
-                </div>
-              )}
-
-              {debugOtp && step === 2 && !resetCompleted && (
-                <div className="alert alert-info py-2" role="alert">
-                  <i className="bi bi-info-circle-fill me-2"></i>
-                  <strong>Demo / Local Test OTP:</strong>{" "}
-                  <code className="fs-6 fw-bold">{debugOtp}</code>
                 </div>
               )}
 

@@ -15,7 +15,8 @@ export default function CheckoutPage() {
       try {
         let response = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/user/${localStorage.getItem('userid')}`, {
           headers: {
-            "content-type": "application/json"
+            "content-type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
           }
         })
         response = await response.json()

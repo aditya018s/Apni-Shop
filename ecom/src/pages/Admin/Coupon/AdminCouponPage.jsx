@@ -20,7 +20,9 @@ export default function AdminCouponPage() {
   async function fetchCoupons() {
     setLoading(true);
     try {
-      const res = await fetch(`${backendUrl}/coupon`);
+      const res = await fetch(`${backendUrl}/coupon`, {
+        headers: { "Authorization": `Bearer ${localStorage.getItem("token") || ""}` },
+      });
       if (res.ok) {
         const data = await res.json();
         setCoupons(data);
@@ -49,7 +51,10 @@ export default function AdminCouponPage() {
       const updatedStatus = !coupon.status;
       const res = await fetch(`${backendUrl}/coupon/${coupon.id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("token") || ""}`,
+        },
         body: JSON.stringify({ status: updatedStatus }),
       });
       if (res.ok) {
@@ -73,6 +78,7 @@ export default function AdminCouponPage() {
     try {
       const res = await fetch(`${backendUrl}/coupon/${id}`, {
         method: "DELETE",
+        headers: { "Authorization": `Bearer ${localStorage.getItem("token") || ""}` },
       });
       if (res.ok) {
         setCoupons((prev) => prev.filter((c) => c.id !== id));
@@ -109,7 +115,10 @@ export default function AdminCouponPage() {
     try {
       const res = await fetch(`${backendUrl}/coupon`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("token") || ""}`,
+        },
         body: JSON.stringify(payload),
       });
 

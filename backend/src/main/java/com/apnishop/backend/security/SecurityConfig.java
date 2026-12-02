@@ -3,6 +3,7 @@ package com.apnishop.backend.security;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -27,11 +28,52 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**").permitAll()
-                .requestMatchers("/uploads/**").permitAll() // allow public access to images
-                // TODO: restrict specific routes for admin
-                // .requestMatchers(HttpMethod.POST, "/product/**").hasRole("ADMIN")
-                .anyRequest().permitAll() // default to permit all while integrating
+                // Public authentication & static assets
+                .requestMatchers("/auth/**", "/uploads/**", "/error").permitAll()
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                // Public read-only storefront endpoints
+                .requestMatchers(HttpMethod.GET,
+                    "/product/**",
+                    "/maincategory/**",
+                    "/subcategory/**",
+                    "/brand/**",
+                    "/features/**",
+                    "/faq/**",
+                    "/testimonial/**",
+                    "/setting/**",
+                    "/reviews/**"
+                ).permitAll()
+
+                // Public visitor submissions
+                .requestMatchers(HttpMethod.POST, "/contactus/**", "/newsletter/**").permitAll()
+
+                // Authenticated customer & admin endpoints
+                .requestMatchers(HttpMethod.POST, "/coupon/apply", "/reviews/**").authenticated()
+                .requestMatchers("/cart/**", "/wishlist/**", "/checkout/**", "/payment/**").authenticated()
+                .requestMatchers(HttpMethod.GET, "/user/{id}").authenticated()
+                .requestMatchers(HttpMethod.PUT, "/user/{id}").authenticated()
+
+                // Admin-only management endpoints
+                .requestMatchers("/user/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                .requestMatchers("/coupon/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                .requestMatchers(HttpMethod.GET, "/contactus/**", "/newsletter/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                .requestMatchers(HttpMethod.PUT, "/newsletter/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/contactus/**", "/newsletter/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                .requestMatchers(HttpMethod.POST,
+                    "/product/**", "/maincategory/**", "/subcategory/**", "/brand/**",
+                    "/features/**", "/faq/**", "/testimonial/**", "/setting/**"
+                ).hasAnyRole("ADMIN", "SUPERADMIN")
+                .requestMatchers(HttpMethod.PUT,
+                    "/product/**", "/maincategory/**", "/subcategory/**", "/brand/**",
+                    "/features/**", "/faq/**", "/testimonial/**", "/setting/**"
+                ).hasAnyRole("ADMIN", "SUPERADMIN")
+                .requestMatchers(HttpMethod.DELETE,
+                    "/product/**", "/maincategory/**", "/subcategory/**", "/brand/**",
+                    "/features/**", "/faq/**", "/testimonial/**", "/setting/**"
+                ).hasAnyRole("ADMIN", "SUPERADMIN")
+
+                .anyRequest().authenticated()
             );
 
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

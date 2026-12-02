@@ -29,9 +29,11 @@ yarn-debug.log*
 .DS_Store
 Thumbs.db
 
-# Local Environment & Archive Leftovers
+# Local Environment, Database Dumps & Archive Leftovers
 .env
 ecom/.env
 *.local
+*.sql
+backend/apnishop_seed.sql
 rte/
 *.zip

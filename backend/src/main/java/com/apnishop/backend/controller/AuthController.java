@@ -105,7 +105,8 @@ public class AuthController {
         user.setUsername(signUpRequest.getUsername());
         user.setEmail(signUpRequest.getEmail());
         user.setPhone(signUpRequest.getPhone());
-        user.setRole(signUpRequest.getRole() != null ? signUpRequest.getRole().toLowerCase() : "user");
+        // Always enforce lowest-privilege role on public signup
+        user.setRole("user");
         user.setStatus(true);
         user.setPassword(passwordEncoder.encode(signUpRequest.getPassword()));
 
@@ -135,8 +136,7 @@ public class AuthController {
 
         return ResponseEntity.ok(Map.of(
                 "result", 1,
-                "msg", "A 6-digit OTP has been sent to your email (valid for 15 minutes).",
-                "debugOtp", otp
+                "msg", "A 6-digit OTP has been sent to your email (valid for 15 minutes)."
         ));
     }
 

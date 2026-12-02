@@ -1,5 +1,7 @@
 package com.apnishop.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -31,11 +33,18 @@ public class User implements UserDetails {
     private String email;
 
     private String phone;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
+
     private String role;   // "admin" or "user"
     private String pic;
     private Boolean status;
+
+    @JsonIgnore
     private String resetOtp;
+
+    @JsonIgnore
     private java.time.LocalDateTime resetOtpExpiry;
 
     // multiple delivery addresses (from Address.jsx)
