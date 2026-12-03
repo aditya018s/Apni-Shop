@@ -48,24 +48,41 @@ export async function createMultipartRecord(collection, payload) {
     }
 }
 
-export async function getRecord(collection) {
-    try {
-        let response = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/${collection}`, {
-            method: "GET",
-            headers: {
-                "content-type": "application/json",
-                "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
-            }
+function authHeaders(extra = {}) {
+    const token = localStorage.getItem("token");
+    return {
+        ...extra,
+        ...(token ? { "Authorization": `Bearer ${token}` } : {})
+    };
+}
 
-        })
-        if (!response.ok) return [];
-        const data = await parseSafeJson(response);
-        return data ?? [];
+export async function getRecord(collection) {
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            let response = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/${collection}`, {
+                method: "GET",
+                headers: authHeaders({ "content-type": "application/json" })
+            });
+            if (response.ok) {
+                const data = await parseSafeJson(response);
+                return data ?? [];
+            }
+            if (attempt < maxAttempts && [502, 503, 504].includes(response.status)) {
+                await new Promise(r => setTimeout(r, attempt * 2500));
+                continue;
+            }
+            return [];
+        } catch (error) {
+            console.log(`Error While Getting Record in API Calling Service (attempt ${attempt}): ${error}`);
+            if (attempt < maxAttempts) {
+                await new Promise(r => setTimeout(r, attempt * 2500));
+                continue;
+            }
+            return [];
+        }
     }
-    catch (error) {
-        console.log(`Error While Getting  Record in API Calling Srvice :${error}`);
-        return [];
-    }
+    return [];
 }
 
 //use this functon if payload has only text data(no file field )

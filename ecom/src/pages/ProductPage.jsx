@@ -197,6 +197,35 @@ export default function ProductPage() {
         })()
     }, [TestimonialStateData.length])
 
+    if (!data?.id) {
+        return (
+            <div className="container my-5 py-4">
+                {ProductStateData.length === 0 ? (
+                    <div className="row g-4 placeholder-glow">
+                        <div className="col-md-6">
+                            <div className="placeholder col-12 rounded-4" style={{ height: "340px", backgroundColor: "#e2e8f0" }}></div>
+                        </div>
+                        <div className="col-md-6 d-flex flex-column gap-3">
+                            <span className="placeholder col-4 rounded"></span>
+                            <span className="placeholder col-9 rounded py-3"></span>
+                            <span className="placeholder col-6 rounded py-2"></span>
+                            <span className="placeholder col-12 rounded-4 py-4"></span>
+                            <span className="placeholder col-12 rounded-pill py-3"></span>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center">
+                        <h4 className="fw-bold mb-2">Product Not Found</h4>
+                        <p className="text-muted mb-3">This product may have been removed or is unavailable.</p>
+                        <button type="button" onClick={() => navigate("/shop")} className="btn btn-primary rounded-pill px-4 m-auto">
+                            Back to Shop
+                        </button>
+                    </div>
+                )}
+            </div>
+        );
+    }
+
     return (
         <div className='container my-3'>
             <div className="row">

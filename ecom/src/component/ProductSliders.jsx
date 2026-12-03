@@ -6,6 +6,8 @@ import "swiper/css";
 import SingleProduct from "./SingleProduct";
 
 export default function ProductSliders({ maincategory, data }) {
+  if (!Array.isArray(data) || data.length === 0) return null;
+
   const sliderOptions = {
     breakpoints: {
       0: {

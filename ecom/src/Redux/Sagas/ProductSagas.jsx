@@ -10,15 +10,63 @@ import {
   deleteRecord,
 } from "./Services/index";
 
+function inferFromName(name, pairs) {
+  const lower = String(name || "").toLowerCase();
+  for (const [needle, label] of pairs) {
+    if (lower.includes(needle)) return label;
+  }
+  return "";
+}
+
+function normalizeProduct(p) {
+  if (!p) return p;
+  const maincategory =
+    p.subCategory?.mainCategory?.name ||
+    inferFromName(p.name, [
+      ["female", "Female"],
+      ["women", "Female"],
+      ["kids", "Kids"],
+      ["kid", "Kids"],
+      ["male", "Male"],
+      ["men", "Male"],
+      ["electronic", "Electronics"],
+      ["gym", "Gym Equipments"],
+      ["furniture", "Furniture"],
+    ]);
+  const subcategory =
+    p.subCategory?.name ||
+    inferFromName(p.name, [
+      ["jeans", "Jeans"],
+      ["tshirt", "Tshirt"],
+      ["t-shirt", "Tshirt"],
+      ["shirt", "Shirt"],
+      ["trouser", "Trousers"],
+      ["jacket", "Jacket"],
+    ]);
+  const brand =
+    p.brand?.name ||
+    inferFromName(p.name, [
+      ["tommy hilfiger", "Tommy Hilfiger"],
+      ["adidas", "Adidas"],
+      ["mufti", "Mufti"],
+      ["cobb", "Cobb"],
+      ["nike", "Nike"],
+      ["puma", "Puma"],
+      ["levis", "Levis"],
+    ]);
+
+  return {
+    ...p,
+    brand,
+    subcategory,
+    maincategory,
+  };
+}
+
 function* createSaga(action) {
   let response = yield createMultipartRecord("product", action.payload);
   if (response) {
-    response = {
-      ...response,
-      brand: response.brand?.name || "",
-      subcategory: response.subCategory?.name || "",
-      maincategory: response.subCategory?.mainCategory?.name || ""
-    };
+    response = normalizeProduct(response);
   }
   yield put({ type: CREATE_PRODUCT_RED, payload: response });
 }
@@ -26,12 +74,7 @@ function* createSaga(action) {
 function* getSaga() {
   let response = yield getRecord("product");
   if (Array.isArray(response)) {
-    response = response.map(p => ({
-      ...p,
-      brand: p.brand?.name || "",
-      subcategory: p.subCategory?.name || "",
-      maincategory: p.subCategory?.mainCategory?.name || ""
-    }));
+    response = response.map(normalizeProduct);
   }
   yield put({ type: GET_PRODUCT_RED, payload: response });
 }
@@ -39,12 +82,7 @@ function* getSaga() {
 function* updateSaga(action) {
   let response = yield updateMultipartRecord("product", action.payload);
   if (response) {
-    response = {
-      ...response,
-      brand: response.brand?.name || "",
-      subcategory: response.subCategory?.name || "",
-      maincategory: response.subCategory?.mainCategory?.name || ""
-    };
+    response = normalizeProduct(response);
   }
   yield put({ type: UPDATE_PRODUCT_RED, payload: response });
 }
