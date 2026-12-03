@@ -11,6 +11,8 @@ import com.apnishop.backend.repository.ProductRepository;
 import com.apnishop.backend.repository.UserRepository;
 import com.apnishop.backend.service.CheckoutService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +38,10 @@ public class CheckoutServiceImpl implements CheckoutService {
 
     @Override
     @Transactional
+    @Caching(evict = {
+        @CacheEvict(value = "products", allEntries = true),
+        @CacheEvict(value = "product", allEntries = true)
+    })
     public Checkout placeOrder(Map<String, Object> payload) {
         Checkout order = new Checkout();
 

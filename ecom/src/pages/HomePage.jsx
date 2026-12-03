@@ -276,13 +276,35 @@ export default function HomePage() {
       </div>
 
       <About />
-      {
+      {ProductStateData.length === 0 ? (
+        <div className="container py-5">
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <span className="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-bold mb-2">Loading Catalog</span>
+              <h3 className="fw-bold text-dark mb-0">Fetching Latest Products...</h3>
+            </div>
+          </div>
+          <div className="row g-2 g-md-4 placeholder-glow">
+            {[1, 2, 3, 4].map((n) => (
+              <div className="col-xl-3 col-lg-4 col-md-6 col-6" key={n}>
+                <div className="card border rounded-4 p-3 h-100 shadow-sm">
+                  <div className="placeholder col-12 rounded-3 mb-3" style={{ height: "190px", backgroundColor: "#e2e8f0" }}></div>
+                  <span className="placeholder col-5 rounded mb-2"></span>
+                  <span className="placeholder col-10 rounded mb-2"></span>
+                  <span className="placeholder col-7 rounded mb-3"></span>
+                  <span className="placeholder col-12 rounded-pill py-3"></span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
         MaincategoryStateData.filter(x=>x.status).map((item)=>{
           let data=ProductStateData.filter(x=>x.maincategory===item.name)
             if(data.length)
               return <ProductSliders key={item.id} maincategory={item.name} data={data}/>
         })
-      }
+      )}
       <Features />
       
       <Products maincategory={MaincategoryStateData.filter(x=>x.status)} data={ProductStateData.filter(x=>x.status)}/>

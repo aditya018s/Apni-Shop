@@ -4,6 +4,8 @@ import com.apnishop.backend.entity.MainCategory;
 import com.apnishop.backend.repository.MainCategoryRepository;
 import com.apnishop.backend.service.MainCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,11 +24,13 @@ public class MainCategoryServiceImpl implements MainCategoryService {
     private MainCategoryRepository repo;
 
     @Override
+    @Cacheable("maincategories")
     public List<MainCategory> getAll() {
         return repo.findAll();
     }
 
     @Override
+    @CacheEvict(value = {"maincategories", "products", "product"}, allEntries = true)
     public MainCategory create(String name, String status, MultipartFile pic) throws IOException {
         MainCategory cat = new MainCategory();
         if (name != null) cat.setName(name);
@@ -36,6 +40,7 @@ public class MainCategoryServiceImpl implements MainCategoryService {
     }
 
     @Override
+    @CacheEvict(value = {"maincategories", "products", "product"}, allEntries = true)
     public MainCategory update(Long id, String name, String status, MultipartFile pic) throws IOException {
         MainCategory cat = repo.findById(id).orElse(new MainCategory());
         cat.setId(id);
@@ -46,6 +51,7 @@ public class MainCategoryServiceImpl implements MainCategoryService {
     }
 
     @Override
+    @CacheEvict(value = {"maincategories", "products", "product"}, allEntries = true)
     public void delete(Long id) {
         repo.deleteById(id);
     }

@@ -5,6 +5,8 @@ import com.apnishop.backend.repository.MainCategoryRepository;
 import com.apnishop.backend.repository.SubCategoryRepository;
 import com.apnishop.backend.service.SubCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,11 +28,13 @@ public class SubCategoryServiceImpl implements SubCategoryService {
     private MainCategoryRepository mainCatRepo;
 
     @Override
+    @Cacheable("subcategories")
     public List<SubCategory> getAll() {
         return repo.findAll();
     }
 
     @Override
+    @CacheEvict(value = {"subcategories", "products", "product"}, allEntries = true)
     public SubCategory create(String name, String status, String maincategoryId, MultipartFile pic) throws IOException {
         SubCategory sub = new SubCategory();
         if (name != null) sub.setName(name);
@@ -43,6 +47,7 @@ public class SubCategoryServiceImpl implements SubCategoryService {
     }
 
     @Override
+    @CacheEvict(value = {"subcategories", "products", "product"}, allEntries = true)
     public SubCategory update(Long id, String name, String status, String maincategoryId, MultipartFile pic) throws IOException {
         SubCategory sub = repo.findById(id).orElse(new SubCategory());
         sub.setId(id);
@@ -56,6 +61,7 @@ public class SubCategoryServiceImpl implements SubCategoryService {
     }
 
     @Override
+    @CacheEvict(value = {"subcategories", "products", "product"}, allEntries = true)
     public void delete(Long id) {
         repo.deleteById(id);
     }

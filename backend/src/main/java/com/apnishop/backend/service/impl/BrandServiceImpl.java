@@ -4,6 +4,8 @@ import com.apnishop.backend.entity.Brand;
 import com.apnishop.backend.repository.BrandRepository;
 import com.apnishop.backend.service.BrandService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,11 +24,13 @@ public class BrandServiceImpl implements BrandService {
     private BrandRepository repo;
 
     @Override
+    @Cacheable("brands")
     public List<Brand> getAll() {
         return repo.findAll();
     }
 
     @Override
+    @CacheEvict(value = {"brands", "products", "product"}, allEntries = true)
     public Brand create(String name, String status, MultipartFile pic) throws IOException {
         Brand brand = new Brand();
         if (name != null) brand.setName(name);
@@ -36,6 +40,7 @@ public class BrandServiceImpl implements BrandService {
     }
 
     @Override
+    @CacheEvict(value = {"brands", "products", "product"}, allEntries = true)
     public Brand update(Long id, String name, String status, MultipartFile pic) throws IOException {
         Brand brand = repo.findById(id).orElse(new Brand());
         brand.setId(id);
@@ -46,6 +51,7 @@ public class BrandServiceImpl implements BrandService {
     }
 
     @Override
+    @CacheEvict(value = {"brands", "products", "product"}, allEntries = true)
     public void delete(Long id) {
         repo.deleteById(id);
     }

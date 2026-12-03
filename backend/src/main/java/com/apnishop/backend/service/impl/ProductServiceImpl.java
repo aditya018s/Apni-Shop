@@ -5,8 +5,13 @@ import com.apnishop.backend.repository.BrandRepository;
 import com.apnishop.backend.repository.ProductRepository;
 import com.apnishop.backend.repository.SubCategoryRepository;
 import com.apnishop.backend.service.ProductService;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -27,16 +32,36 @@ public class ProductServiceImpl implements ProductService {
     @Autowired private BrandRepository brandRepo;
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable("products")
     public List<Product> getAll() {
-        return repo.findAll();
+        List<Product> list = repo.findAll();
+        list.forEach(p -> {
+            Hibernate.initialize(p.getColor());
+            Hibernate.initialize(p.getSize());
+            Hibernate.initialize(p.getPic());
+        });
+        return list;
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "product", key = "#id")
     public Optional<Product> getOne(Long id) {
-        return repo.findById(id);
+        Optional<Product> opt = repo.findById(id);
+        opt.ifPresent(p -> {
+            Hibernate.initialize(p.getColor());
+            Hibernate.initialize(p.getSize());
+            Hibernate.initialize(p.getPic());
+        });
+        return opt;
     }
 
     @Override
+    @Caching(evict = {
+        @CacheEvict(value = "products", allEntries = true),
+        @CacheEvict(value = "product", allEntries = true)
+    })
     public Product create(String name, Double basePrice, Double discount, Double finalPrice, Boolean stock, Integer stockQuantity, Boolean status, String description, String subcategoryId, String brandId, List<String> color, List<String> size, List<MultipartFile> pic) throws IOException {
         Product p = new Product();
         if (name != null) p.setName(name);
@@ -67,6 +92,10 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Caching(evict = {
+        @CacheEvict(value = "products", allEntries = true),
+        @CacheEvict(value = "product", allEntries = true)
+    })
     public Product update(Long id, String name, Double basePrice, Double discount, Double finalPrice, Boolean stock, Integer stockQuantity, Boolean status, String description, String subcategoryId, String brandId, List<String> color, List<String> size, List<MultipartFile> pic) throws IOException {
         Product p = repo.findById(id).orElse(new Product());
         p.setId(id);
@@ -97,6 +126,10 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Caching(evict = {
+        @CacheEvict(value = "products", allEntries = true),
+        @CacheEvict(value = "product", allEntries = true)
+    })
     public void delete(Long id) {
         repo.deleteById(id);
     }
