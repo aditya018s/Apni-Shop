@@ -12,7 +12,7 @@ import {
 
 function* createSaga(action) {
   let response = yield createRecord("cart", action.payload);
-  if (response) {
+  if (response && response.id) {
     response = {
       ...response,
       name: response.product?.name,
@@ -25,13 +25,18 @@ function* createSaga(action) {
       product: response.product?.id,
       user: response.user?.id
     };
+    yield put({ type: CREATE_CART_RED, payload: response });
   }
-  yield put({ type: CREATE_CART_RED, payload: response });
 }
 
 function* getSaga() {
-  let userid = localStorage.getItem("userid")
-  let response = yield getRecord(`cart?userid=${userid}`)
+  let userid = localStorage.getItem("userid");
+  let token = localStorage.getItem("token");
+  if (!userid || !token) {
+    yield put({ type: GET_CART_RED, payload: [] });
+    return;
+  }
+  let response = yield getRecord(`cart?userid=${userid}`);
   if (Array.isArray(response)) {
     response = response.map(item => ({
       ...item,
@@ -45,6 +50,8 @@ function* getSaga() {
       product: item.product?.id,
       user: item.user?.id
     }));
+  } else {
+    response = [];
   }
   yield put({ type: GET_CART_RED, payload: response });
 }

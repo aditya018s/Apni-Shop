@@ -5,21 +5,23 @@ import {
   DELETE_WISHLIST_RED,
 } from "../Constant";
 export default function WishlistReducer(state=[], action) {
-
+  const safeState = Array.isArray(state) ? state : [];
 
   switch (action.type) {
     case CREATE_WISHLIST_RED:
-      return [...state, action.payload];
+      if (!action.payload || !action.payload.id) return safeState;
+      return [...safeState, action.payload];
 
     case GET_WISHLIST_RED:
-      return action.payload;
+      return Array.isArray(action.payload) ? action.payload : [];
 
     case UPDATE_WISHLIST_RED:
-return state.map(x => x.id === action.payload.id ? {...action.payload} : x)
+      if (!action.payload || !action.payload.id) return safeState;
+      return safeState.map(x => x.id === action.payload.id ? {...action.payload} : x)
 
     case DELETE_WISHLIST_RED:
-      return state.filter((x) => x.id !== action.payload.id);
+      return safeState.filter((x) => x.id !== action.payload?.id);
     default:
-      return state;
+      return safeState;
   }
 }

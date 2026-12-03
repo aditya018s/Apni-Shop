@@ -60,20 +60,29 @@ export default function ProductPage() {
 
 
     function addToCart() {
-        if (!localStorage.getItem("login")) {
+        if (!localStorage.getItem("login") || !localStorage.getItem("token") || !localStorage.getItem("userid")) {
+            localStorage.clear()
             navigate("/login")
             return
         }
         let currentUserId = localStorage.getItem("userid")
-        let item = CartStateData.find(x => String(x.user) === String(currentUserId) && String(x.product) === String(id))
+        let chosenColor = selected.color || (data.color?.[0] || "")
+        let chosenSize = selected.size || (data.size?.[0] || "")
+        let safeCart = Array.isArray(CartStateData) ? CartStateData : []
+        let item = safeCart.find(x =>
+            String(x.user) === String(currentUserId) &&
+            String(x.product) === String(id) &&
+            String(x.color || "") === String(chosenColor) &&
+            String(x.size || "") === String(chosenSize)
+        )
         if (!item) {
             item = {
                 user: currentUserId,
                 userId: currentUserId,
                 product: id,
                 productId: id,
-                color: selected.color || (data.color?.[0] || ""),
-                size: selected.size || (data.size?.[0] || ""),
+                color: chosenColor,
+                size: chosenSize,
                 qty: selected.qty || 1,
                 total: (selected.qty || 1) * (data.finalPrice || 0),
                 name: data.name,
@@ -89,12 +98,14 @@ export default function ProductPage() {
 
 
     function addToWishlist() {
-        if (!localStorage.getItem("login")) {
+        if (!localStorage.getItem("login") || !localStorage.getItem("token") || !localStorage.getItem("userid")) {
+            localStorage.clear()
             navigate("/login")
             return
         }
         let currentUserId = localStorage.getItem("userid")
-        let item = WishlistStateData.find(x => String(x.user) === String(currentUserId) && String(x.product) === String(id))
+        let safeWishlist = Array.isArray(WishlistStateData) ? WishlistStateData : []
+        let item = safeWishlist.find(x => String(x.user) === String(currentUserId) && String(x.product) === String(id))
         if (!item) {
             item = {
                 user: currentUserId,
@@ -158,13 +169,11 @@ export default function ProductPage() {
     }, [ProductStateData, id])
 
     useEffect(() => {
-        (() => dispatch(getCart()))()
-    }, [CartStateData.length])
-
-
-    useEffect(() => {
-        (() => dispatch(getWishlist()))()
-    }, [WishlistStateData.length])
+        if (localStorage.getItem("login") && localStorage.getItem("token")) {
+            dispatch(getCart())
+            dispatch(getWishlist())
+        }
+    }, [dispatch])
 
 
     useEffect(() => {

@@ -34,17 +34,24 @@ function normalizeWishlistItem(item, fallback = {}) {
 
 function* createSaga(action) {
   let response = yield createRecord("wishlist", action.payload);
-  if (response) {
+  if (response && response.id) {
     response = normalizeWishlistItem(response, action.payload);
+    yield put({ type: CREATE_WISHLIST_RED, payload: response });
   }
-  yield put({ type: CREATE_WISHLIST_RED, payload: response });
 }
 
 function* getSaga() {
   let userid = localStorage.getItem("userid");
+  let token = localStorage.getItem("token");
+  if (!userid || !token) {
+    yield put({ type: GET_WISHLIST_RED, payload: [] });
+    return;
+  }
   let response = yield getRecord(`wishlist?userid=${userid}`);
   if (Array.isArray(response)) {
     response = response.map(item => normalizeWishlistItem(item));
+  } else {
+    response = [];
   }
   yield put({ type: GET_WISHLIST_RED, payload: response });
 }

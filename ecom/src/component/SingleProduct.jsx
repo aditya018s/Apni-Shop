@@ -22,7 +22,8 @@ export default function SingleProduct({ item }) {
   function handleWishlistToggle(e) {
     e.preventDefault();
     e.stopPropagation();
-    if (!isLoggedIn) {
+    if (!isLoggedIn || !localStorage.getItem("token") || !currentUserId) {
+      localStorage.clear();
       navigate("/login");
       return;
     }

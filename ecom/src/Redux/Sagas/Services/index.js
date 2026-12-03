@@ -1,3 +1,13 @@
+async function parseSafeJson(response) {
+    const text = await response.text();
+    if (!text) return null;
+    try {
+        return JSON.parse(text);
+    } catch {
+        return null;
+    }
+}
+
 //use this functon if payload has only text data(no file field )
 export async function createRecord(collection, payload) {
     try {
@@ -9,11 +19,12 @@ export async function createRecord(collection, payload) {
             },
             body: JSON.stringify(payload)
         })
-        response = await response.json()
-        return response
+        if (!response.ok) return null;
+        return await parseSafeJson(response);
     }
     catch (error) {
         console.log(`Error While Creating Record in API Calling Srvice :${error}`);
+        return null;
     }
 }
 
@@ -28,11 +39,12 @@ export async function createMultipartRecord(collection, payload) {
             },
             body: payload
         })
-        response = await response.json()
-        return response
+        if (!response.ok) return null;
+        return await parseSafeJson(response);
     }
     catch (error) {
         console.log(`Error While Creating Record in API Calling Srvice :${error}`);
+        return null;
     }
 }
 
@@ -46,11 +58,13 @@ export async function getRecord(collection) {
             }
 
         })
-        response = await response.json()
-        return response
+        if (!response.ok) return [];
+        const data = await parseSafeJson(response);
+        return data ?? [];
     }
     catch (error) {
         console.log(`Error While Getting  Record in API Calling Srvice :${error}`);
+        return [];
     }
 }
 
@@ -66,11 +80,12 @@ export async function updateRecord(collection, payload) {
             },
             body: JSON.stringify(payload)
         })
-        response = await response.json()
-        return response
+        if (!response.ok) return null;
+        return await parseSafeJson(response);
     }
     catch (error) {
         console.log(`Error While Updating  Record in API Calling Srvice :${error}`);
+        return null;
     }
 }
 
@@ -88,11 +103,12 @@ export async function updateMultipartRecord(collection, payload) {
             },
             body: isFormData ? payload : JSON.stringify(payload)
         })
-        response = await response.json()
-        return response
+        if (!response.ok) return null;
+        return await parseSafeJson(response);
     }
     catch (error) {
         console.log(`Error While Updating  Record in API Calling Srvice :${error}`);
+        return null;
     }
 }
 
@@ -108,10 +124,11 @@ export async function deleteRecord(collection, payload) {
             }
 
         })
-        response = await response.json()
-        return response
+        if (!response.ok) return null;
+        return await parseSafeJson(response);
     }
     catch (error) {
         console.log(`Error While Deleting  Record in API Calling Srvice :${error}`);
+        return null;
     }
 }
