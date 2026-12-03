@@ -77,25 +77,23 @@ export default function About() {
                             </div>
                         </div>
                     </div>
-                    <div className="card p-5 d-flex justify-content-center align-items-center mt-1">
-                        <div className="col-xl-3 col-6 text-center text-lg-end">
-                            <div className="d-inline-flex align-items-center">
-                                <Link className="text-primary px-2" to={settingData.facebook} target='_blank'>
-                                    <i className="fs-4  mx-2 fab fa-facebook-f"></i>
-                                </Link>
-                                <Link className="text-primary px-2" to={settingData.twitter} target='_blank'>
-                                    <i className="fs-4  mx-2 fab fa-twitter"></i>
-                                </Link>
-                                <Link className="text-primary px-2" to={settingData.linkedin} target='_blank'>
-                                    <i className="fs-4  mx-2 fab fa-linkedin-in"></i>
-                                </Link>
-                                <Link className="text-primary px-2" to={settingData.instagram} target='_blank'>
-                                    <i className="fs-4  mx-2 fab fa-instagram"></i>
-                                </Link>
-                                <Link className="text-primary ps-2" to={settingData.youtube} target='_blank'>
-                                    <i className="fs-4  mx-2 fab fa-youtube"></i>
-                                </Link>
-                            </div>
+                    <div className="card p-3 p-md-4 mt-3 border rounded-4 shadow-sm">
+                        <div className="d-flex flex-wrap justify-content-center align-items-center gap-3 gap-md-4">
+                            <Link className="text-primary p-2" to={settingData.facebook || "#"} target='_blank' rel='noreferrer' aria-label="Facebook">
+                                <i className="fs-4 fab fa-facebook-f"></i>
+                            </Link>
+                            <Link className="text-primary p-2" to={settingData.twitter || "#"} target='_blank' rel='noreferrer' aria-label="Twitter">
+                                <i className="fs-4 fab fa-twitter"></i>
+                            </Link>
+                            <Link className="text-primary p-2" to={settingData.linkedin || "#"} target='_blank' rel='noreferrer' aria-label="LinkedIn">
+                                <i className="fs-4 fab fa-linkedin-in"></i>
+                            </Link>
+                            <Link className="text-primary p-2" to={settingData.instagram || "#"} target='_blank' rel='noreferrer' aria-label="Instagram">
+                                <i className="fs-4 fab fa-instagram"></i>
+                            </Link>
+                            <Link className="text-primary p-2" to={settingData.youtube || "#"} target='_blank' rel='noreferrer' aria-label="YouTube">
+                                <i className="fs-4 fab fa-youtube"></i>
+                            </Link>
                         </div>
                     </div>
                 </div>

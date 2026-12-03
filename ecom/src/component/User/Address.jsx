@@ -122,21 +122,23 @@ export default function Address() {
   return (
     <>
 
-      <div className='mb-5'>
-        <button className='btn btn-primary float-end' onClick={createAddress}>Add New Address</button>
+      <div className='d-flex justify-content-end mb-3'>
+        <button className='btn btn-primary rounded-pill px-4' onClick={createAddress}>Add New Address</button>
       </div>
-      <div className='mt-5 '>
+      <div>
         {
           data?.address?.map((item, index) => {
-            return <div className='card p-3 my-3' key={index}>
-              <p className='text-dark'>{item.name}</p>
-              <p className='text-dark'>{item.phone}, {item.email}</p>
-              <p className='text-dark'>{item.address}</p>
-              <p className='text-dark'>{item.pin} , {item.city} , {item.state}</p>
-              <div className="btn-group position-absolute end-0">
-                <button className='btn btn-primary' onClick={()=>updateAddress(index)}>Edit</button>
-                <button className='btn btn-danger' onClick={()=>deleteRecord(index)}>Delete</button>
+            return <div className='card p-3 my-3 rounded-4 border shadow-sm' key={index}>
+              <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                <p className='text-dark fw-bold mb-0'>{item.name}</p>
+                <div className="btn-group btn-group-sm">
+                  <button className='btn btn-primary' onClick={()=>updateAddress(index)}>Edit</button>
+                  <button className='btn btn-danger' onClick={()=>deleteRecord(index)}>Delete</button>
+                </div>
               </div>
+              <p className='text-dark mb-1 text-break small'>{item.phone}, {item.email}</p>
+              <p className='text-dark mb-1 text-break small'>{item.address}</p>
+              <p className='text-muted mb-0 small'>{item.pin}, {item.city}, {item.state}</p>
             </div>
           })
 
@@ -145,8 +147,8 @@ export default function Address() {
       </div>
 
 
-      <div className={`modal fade${showModal?"show d-block":'d-none'}`} id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div className="modal-dialog " style={{minWidth:"70vw"}}>
+      <div className={`modal fade ${showModal?"show d-block":'d-none'}`} id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div className="modal-dialog modal-lg modal-dialog-centered">
           <form onSubmit={postData}>
             <div className="modal-content">
             <div className="modal-header">

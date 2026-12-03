@@ -16,11 +16,11 @@ export default function ErrorPage() {
     }, 500)
   }, [])
   return (
-    <div className='container my-3'>
-      <div className="card p-5 text-center">
-        <h1>OOOPS!!!!</h1>
-        <h1>404! Page Not Found!!!!</h1>
-        <Link to="/" className='btn btn-primary w-25 m-auto mt-2'>Back To HomePage</Link>
+    <div className='container my-4'>
+      <div className="card p-4 p-md-5 text-center rounded-4 shadow-sm border">
+        <h1 className="fw-bold text-primary">OOOPS!</h1>
+        <h2 className="h4 mb-3">404! Page Not Found</h2>
+        <Link to="/" className='btn btn-primary w-auto px-4 m-auto mt-2 rounded-pill'>Back To HomePage</Link>
       </div>
 
     </div>

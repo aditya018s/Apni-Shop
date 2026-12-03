@@ -34,15 +34,27 @@ export default function Navbar() {
     function closeMobileMenu() {
         const collapseEl = document.getElementById("navbarCollapse")
         if (collapseEl && collapseEl.classList.contains("show")) {
-            if (window.bootstrap && window.bootstrap.Collapse) {
-                const bsCollapse = window.bootstrap.Collapse.getInstance(collapseEl) || new window.bootstrap.Collapse(collapseEl, { toggle: false })
+            const bsCollapse = window.bootstrap && window.bootstrap.Collapse
+                ? window.bootstrap.Collapse.getInstance(collapseEl)
+                : null
+            if (bsCollapse) {
                 bsCollapse.hide()
             } else {
-                collapseEl.classList.remove("show")
+                collapseEl.classList.remove("show", "collapsing")
+                collapseEl.style.height = ""
             }
+            setTimeout(() => {
+                if (collapseEl.classList.contains("show")) {
+                    collapseEl.classList.remove("show", "collapsing")
+                    collapseEl.style.height = ""
+                }
+            }, 400)
         }
         const toggler = document.querySelector('[data-bs-target="#navbarCollapse"]')
-        if (toggler) toggler.setAttribute("aria-expanded", "false")
+        if (toggler) {
+            toggler.setAttribute("aria-expanded", "false")
+            toggler.classList.add("collapsed")
+        }
     }
 
     useEffect(() => {
@@ -193,7 +205,7 @@ export default function Navbar() {
 
                         <div className="collapse navbar-collapse" id="navbarCollapse">
                             {/* Navigation Links */}
-                            <div className="navbar-nav ms-auto py-2 py-lg-0 align-items-lg-center">
+                            <div className="navbar-nav ms-auto py-2 py-lg-0 align-items-lg-center" onClick={closeMobileMenu}>
                                 <NavLink to="/" className="nav-item nav-link">Home</NavLink>
                                 <NavLink to="/shop" className="nav-item nav-link">Shop</NavLink>
                                 <NavLink to="/about" className="nav-item nav-link">About</NavLink>
@@ -342,18 +354,18 @@ export default function Navbar() {
                                         </div>
                                         <div className="row g-2 mt-1">
                                             <div className="col-6">
-                                                <Link to="/profile" className="btn btn-outline-secondary btn-sm w-100 rounded-pill py-2">
+                                                <Link to="/profile" className="btn btn-outline-secondary btn-sm w-100 rounded-pill py-2" onClick={closeMobileMenu}>
                                                     <i className="bi bi-person me-1"></i>Profile
                                                 </Link>
                                             </div>
                                             <div className="col-6">
-                                                <Link to="/profile?option=Orders" className="btn btn-outline-secondary btn-sm w-100 rounded-pill py-2">
+                                                <Link to="/profile?option=Orders" className="btn btn-outline-secondary btn-sm w-100 rounded-pill py-2" onClick={closeMobileMenu}>
                                                     <i className="bi bi-bag-check me-1"></i>Orders
                                                 </Link>
                                             </div>
                                             {localStorage.getItem('role') !== "user" && (
                                                 <div className="col-12">
-                                                    <Link to="/admin" className="btn btn-outline-warning btn-sm w-100 rounded-pill py-2">
+                                                    <Link to="/admin" className="btn btn-outline-warning btn-sm w-100 rounded-pill py-2" onClick={closeMobileMenu}>
                                                         <i className="bi bi-speedometer2 me-1"></i>Admin Dashboard
                                                     </Link>
                                                 </div>
@@ -366,7 +378,7 @@ export default function Navbar() {
                                         </div>
                                     </div>
                                 ) : (
-                                    <NavLink to="/login" className="btn btn-primary w-100 rounded-pill py-2 text-center fw-semibold">
+                                    <NavLink to="/login" className="btn btn-primary w-100 rounded-pill py-2 text-center fw-semibold" onClick={closeMobileMenu}>
                                         Login / Sign Up
                                     </NavLink>
                                 )}
