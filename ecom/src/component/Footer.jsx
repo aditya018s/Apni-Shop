@@ -76,18 +76,18 @@ export default function Footer() {
     return (
         <>
 
-            <div className="container-fluid bg-dark text-light mt-5 py-5">
-                <div className="container py-5">
-                    <div className="row g-5">
+            <div className="container-fluid bg-dark text-light mt-4 mt-md-5 py-4 py-md-5">
+                <div className="container py-3 py-md-4">
+                    <div className="row g-4 g-md-5">
                         <div className="col-lg-4 col-md-6">
-                            <Link to="/" className="fs-4 d-inline-block text-light text-uppercase border-bottom border-5 border-secondary mb-4">
+                            <Link to="/" className="fs-4 d-inline-block text-light text-uppercase border-bottom border-5 border-secondary mb-3 mb-md-4 text-decoration-none">
                                 <i className='bi bi-bag-check me-2' ></i> {settingData.siteName}</Link>
-                            <p className="mb-4 text-justify">ApniShop is your one-stop destination for quality products at the best prices. We bring you a wide range of items from trusted
+                            <p className="mb-3 mb-md-4 text-justify">ApniShop is your one-stop destination for quality products at the best prices. We bring you a wide range of items from trusted
                                 sellers, with fast delivery and secure payments. Shop smart, shop local, and experience convenience like never before with ApniShop.</p>
-                            <Link to={settingData.map1} target='_blank' className="d-block text-light  mb-2"><i className="bi bi-geo-alt fs-5 text-light me-3"></i>{settingData.address}</Link>
-                            <Link to={`mailto :${settingData.email}`} target='_blank' className="d-block text-light  mb-2"><i className="bi bi-envelope fs-5 text-light me-3"></i>{settingData.email}</Link>
-                            <Link to={`tel:${settingData.phone}`} target='_blank' className="d-block text-light  mb-2"><i className="bi bi-telephone fs-5 text-light me-3"></i>{settingData.phone}</Link>
-                            <Link to={`https://wa.me/${settingData.whatsapp}`} target='_blank' className="d-block text-light  mb-2"><i className="bi bi-whatsapp fs-5 text-light me-3"></i>{settingData.whatsapp}</Link>
+                            <Link to={settingData.map1} target='_blank' className="d-block text-light text-break text-decoration-none mb-2"><i className="bi bi-geo-alt fs-5 text-light me-3"></i>{settingData.address}</Link>
+                            <Link to={`mailto:${settingData.email}`} target='_blank' className="d-block text-light text-break text-decoration-none mb-2"><i className="bi bi-envelope fs-5 text-light me-3"></i>{settingData.email}</Link>
+                            <Link to={`tel:${settingData.phone}`} target='_blank' className="d-block text-light text-decoration-none mb-2"><i className="bi bi-telephone fs-5 text-light me-3"></i>{settingData.phone}</Link>
+                            <Link to={`https://wa.me/${settingData.whatsapp}`} target='_blank' className="d-block text-light text-decoration-none mb-2"><i className="bi bi-whatsapp fs-5 text-light me-3"></i>{settingData.whatsapp}</Link>
 
                         </div>
 

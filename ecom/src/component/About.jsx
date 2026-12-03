@@ -38,42 +38,42 @@ export default function About() {
 <>
     <div className="container-fluid py-5">
         <div className="container">
-            <div className="row gx-5">
-                <div className="col-lg-5 mb-5 mb-lg-0">
-                    <div className="position-relative h-100">
-                        <img className="position-absolute w-100 h-100 rounded" src="/slide_image/aboutpage.jpg"
-                            style={{objectFit:"cover"}}/>
+            <div className="row gx-lg-5 gy-4 align-items-center">
+                <div className="col-lg-5">
+                    <div className="position-relative rounded-4 overflow-hidden shadow-sm" style={{ minHeight: "260px", height: "100%" }}>
+                        <img className="w-100 h-100 rounded-4" src="/slide_image/aboutpage.jpg" alt="About ApniShop"
+                            style={{ objectFit: "cover", minHeight: "260px", maxHeight: "460px" }}/>
                     </div>
                 </div> 
                 <div className="col-lg-7">
-                    <div className="mb-4">
+                    <div className="mb-3 mb-md-4">
                         <h5 className="d-inline-block text-primary text-uppercase border-bottom border-5">About Us</h5>
-                        <h1 >Your Trusted Online Destination for Quality, Value, and Everyday Convenience</h1>
+                        <h2 className="fw-bold fs-2">Your Trusted Online Destination for Quality, Value, and Everyday Convenience</h2>
                     </div>
-                    <p>At {settingData.siteName}, we are committed to delivering a seamless and reliable shopping experience for customers seeking quality products at competitive prices. From fashion and electronics to home essentials, we carefully select items that meet high standards of durability and style. Our focus is on customer satisfaction, secure transactions, and timely delivery. With a user-friendly platform and dedicated support team, ApniShop aims to make online shopping simple, affordable, and enjoyable for everyone.</p>
-                    <div className="row g-3 pt-3">
+                    <p className="text-secondary">At {settingData.siteName}, we are committed to delivering a seamless and reliable shopping experience for customers seeking quality products at competitive prices. From fashion and electronics to home essentials, we carefully select items that meet high standards of durability and style. Our focus is on customer satisfaction, secure transactions, and timely delivery. With a user-friendly platform and dedicated support team, ApniShop aims to make online shopping simple, affordable, and enjoyable for everyone.</p>
+                    <div className="row g-2 g-md-3 pt-2">
                         <div className="col-sm-3 col-6">
-                            <div className="bg-light text-center rounded-circle py-4">
-                                <i className="bi bi-patch-check fs-1 text-primary mb-3"></i>
-                                <h6 className="mb-0">100%<small className="d-block text-primary">Genuine Products</small></h6>
+                            <div className="bg-light text-center rounded-4 p-3 border h-100">
+                                <i className="bi bi-patch-check fs-2 text-primary mb-2 d-block"></i>
+                                <h6 className="mb-0 fw-bold">100%<small className="d-block text-primary fw-normal mt-1">Genuine Products</small></h6>
                             </div>
                         </div>
                         <div className="col-sm-3 col-6">
-                            <div className="bg-light text-center rounded-circle py-4">
-                                <i className="bi bi-headset fs-1 text-primary mb-3"></i>
-                                <h6 className="mb-0">24x7<small className="d-block text-primary">Customer Support</small></h6>
+                            <div className="bg-light text-center rounded-4 p-3 border h-100">
+                                <i className="bi bi-headset fs-2 text-primary mb-2 d-block"></i>
+                                <h6 className="mb-0 fw-bold">24x7<small className="d-block text-primary fw-normal mt-1">Customer Support</small></h6>
                             </div>
                         </div>
                         <div className="col-sm-3 col-6">
-                            <div className="bg-light text-center rounded-circle py-4">
-                                <i className="bi bi-people fs-1 text-primary mb-3"></i>
-                                <h6 className="mb-0">10000+<small className="d-block text-primary">Happy Customers</small></h6>
+                            <div className="bg-light text-center rounded-4 p-3 border h-100">
+                                <i className="bi bi-people fs-2 text-primary mb-2 d-block"></i>
+                                <h6 className="mb-0 fw-bold">10000+<small className="d-block text-primary fw-normal mt-1">Happy Customers</small></h6>
                             </div>
                         </div>
                         <div className="col-sm-3 col-6">
-                            <div className="bg-light text-center rounded-circle py-4">
-                                <i className="bi bi-arrow-repeat fs-1 text-primary mb-3"></i>
-                                <h6 className="mb-0">7 Days<small className="d-block text-primary">Refund Policy</small></h6>
+                            <div className="bg-light text-center rounded-4 p-3 border h-100">
+                                <i className="bi bi-arrow-repeat fs-2 text-primary mb-2 d-block"></i>
+                                <h6 className="mb-0 fw-bold">7 Days<small className="d-block text-primary fw-normal mt-1">Refund Policy</small></h6>
                             </div>
                         </div>
                     </div>

@@ -149,18 +149,18 @@ export default function Orders() {
         order.length ?
           order.map(item => {
             let activeStage = getActiveStage(item.orderStatus)
-            return <div className='card shadow-sm mb-4 border-0' key={item.id}>
-              <div className="card-header bg-primary text-light d-flex justify-content-between align-items-center py-3">
+            return <div className='card shadow-sm mb-4 border-0 rounded-4 overflow-hidden' key={item.id}>
+              <div className="card-header bg-primary text-light d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 py-md-3">
                 <span className="fw-bold fs-6"><i className="bi bi-receipt me-2"></i>Order #{item.id}</span>
-                <div>
-                  <button className="btn btn-sm btn-outline-light me-2" onClick={() => setInvoiceOrder(item)}>
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                  <button className="btn btn-sm btn-outline-light" onClick={() => setInvoiceOrder(item)}>
                     <i className="bi bi-file-earmark-pdf me-1"></i>Tax Invoice
                   </button>
-                  <span className="badge bg-light text-primary fs-6">{item.orderStatus}</span>
+                  <span className="badge bg-light text-primary fs-6 text-wrap text-start">{item.orderStatus}</span>
                 </div>
               </div>
 
-              <div className="card-body p-4">
+              <div className="card-body p-3 p-md-4">
                 {/* Visual Order Progress Stepper */}
                 <div className="mb-4">
                   <h6 className="text-muted fw-bold mb-3"><i className="bi bi-clock-history me-2"></i>Order Timeline</h6>
@@ -171,18 +171,18 @@ export default function Orders() {
                     {stages.map((stage, idx) => {
                       let isCompleted = idx <= activeStage
                       return (
-                        <div key={idx} className="text-center position-relative" style={{ zIndex: 1 }}>
-                          <div className={`rounded-circle d-flex align-items-center justify-content-center mx-auto ${isCompleted ? 'bg-success text-light' : 'bg-secondary text-light'}`} style={{ width: "36px", height: "36px" }}>
+                        <div key={idx} className="text-center position-relative px-1" style={{ zIndex: 1 }}>
+                          <div className={`order-stage-icon rounded-circle d-flex align-items-center justify-content-center mx-auto ${isCompleted ? 'bg-success text-light' : 'bg-secondary text-light'}`} style={{ width: "36px", height: "36px" }}>
                             <i className={`bi ${stage.icon}`}></i>
                           </div>
-                          <small className={`d-block mt-2 ${isCompleted ? 'text-success fw-bold' : 'text-muted'}`}>{stage.label}</small>
+                          <small className={`order-stage-label d-block mt-2 ${isCompleted ? 'text-success fw-bold' : 'text-muted'}`}>{stage.label}</small>
                         </div>
                       )
                     })}
                   </div>
                 </div>
 
-                <div className="table-responsive mb-3">
+                <div className="d-none d-md-block table-responsive mb-3">
                   <table className='table table-bordered table-sm'>
                     <thead className="table-light">
                       <tr>
@@ -208,8 +208,24 @@ export default function Orders() {
                     </tbody>
                   </table>
                 </div>
-                <h5 className='border border-primary text-center p-2'>Products In This Order</h5>
-                <div className='table-responsive'>
+
+                <div className="d-md-none bg-light rounded-3 p-3 mb-3 border">
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <span className="badge bg-info text-dark">{item.orderStatus}</span>
+                    <span className={`badge ${item.paymentStatus === 'Success' ? 'bg-success' : 'bg-warning text-dark'}`}>{item.paymentMode} • {item.paymentStatus}</span>
+                  </div>
+                  <div className="d-flex justify-content-between small text-muted mb-1">
+                    <span>Subtotal: &#8377; {item.subtotal || item.total}</span>
+                    <span>Shipping: &#8377; {item.shipping || 0}</span>
+                  </div>
+                  <div className="d-flex justify-content-between align-items-center pt-2 border-top">
+                    <span className="fw-bold text-primary">Total: &#8377; {item.total}</span>
+                    <small className="text-muted">{item.date ? new Date(item.date).toLocaleDateString() : new Date().toLocaleDateString()}</small>
+                  </div>
+                </div>
+
+                <h5 className='border border-primary rounded-3 text-center p-2 fs-6 fw-bold'>Products In This Order</h5>
+                <div className='d-none d-md-block table-responsive'>
                   <table className='table table-bordered'>
                     <thead>
                       <tr>
@@ -242,24 +258,58 @@ export default function Orders() {
                           <td>{p.qty}</td>
                           <td>&#8377;{p.total}</td>
                           <td><Link to={`/product/${p.product}`} className='btn btn-sm btn-primary'>Buy Again</Link></td>
-                          <td>{item.orderStatus === "Delivered" ? reviews.find(x => x.product === p.product) ? <button className='btn btn-sm btn-success' onClick={() => setUpdateOptions(p.product)}>Update Review</button> : <button className='btn btn-sm btn-primary' onClick={() => setCreateOptions(p.product, p.name)}>Write Review</button> : null}</td>
+                          <td>{item.orderStatus === "Delivered" ? (Array.isArray(reviews) && reviews.find(x => x.product === p.product)) ? <button className='btn btn-sm btn-success' onClick={() => setUpdateOptions(p.product)}>Update Review</button> : <button className='btn btn-sm btn-primary' onClick={() => setCreateOptions(p.product, p.name)}>Write Review</button> : null}</td>
                         </tr>
                       })}
                     </tbody>
 
                   </table>
                 </div>
+
+                <div className="d-md-none d-flex flex-column gap-2 mt-2">
+                  {item.products?.map((p, index) => (
+                    <div key={index} className="border rounded-3 p-3 bg-white">
+                      <div className="d-flex gap-3 align-items-start">
+                        <Link to={`/product/${p.product}`} className="flex-shrink-0">
+                          <img src={`${import.meta.env.VITE_APP_IMAGE_SERVER}${p.pic}`} className="rounded-2 border bg-light" style={{ width: 60, height: 60, objectFit: "contain" }} alt={p.name} />
+                        </Link>
+                        <div className="flex-grow-1 min-width-0">
+                          <div className="fw-bold text-dark text-truncate">{p.name}</div>
+                          <div className="d-flex flex-wrap gap-1 my-1">
+                            {p.brand && <span className="badge bg-light text-secondary border">{p.brand}</span>}
+                            <span className="badge bg-light text-dark border">{p.color}</span>
+                            <span className="badge bg-light text-dark border">{p.size}</span>
+                          </div>
+                          <div className="d-flex justify-content-between align-items-center small mt-1">
+                            <span className="text-muted">Qty: {p.qty} × &#8377;{p.price}</span>
+                            <span className="fw-bold text-primary">&#8377;{p.total}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">
+                        <Link to={`/product/${p.product}`} className="btn btn-sm btn-primary flex-grow-1">Buy Again</Link>
+                        {item.orderStatus === "Delivered" && (
+                          (Array.isArray(reviews) && reviews.find(x => x.product === p.product)) ? (
+                            <button className="btn btn-sm btn-success flex-grow-1" onClick={() => setUpdateOptions(p.product)}>Update Review</button>
+                          ) : (
+                            <button className="btn btn-sm btn-outline-primary flex-grow-1" onClick={() => setCreateOptions(p.product, p.name)}>Write Review</button>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           }) :
-          <div className='text-center card p-5'>
+          <div className='text-center card p-4 p-md-5 rounded-4'>
             No Order History Found
-            <Link to="/shop" className='btn btn-primary w-25 m-auto mt-3 '>Shop Now</Link>
+            <Link to="/shop" className='btn btn-primary w-auto px-4 m-auto mt-3'>Shop Now</Link>
           </div>
       }
 
-      <div className={`modal fade${showModal ? "show d-block" : 'd-none'}`} id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div className="modal-dialog " style={{ minWidth: "70vw" }}>
+      <div className={`modal fade ${showModal ? "show d-block" : 'd-none'}`} id="exampleModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div className="modal-dialog modal-lg modal-dialog-centered">
           <form onSubmit={postData}>
             <div className="modal-content">
               <div className="modal-header">

@@ -764,4 +764,57 @@ html, body {
     .trust-pillar-card small {
         font-size: 0.7rem !important;
     }
+
+    /* Mobile Product Detail Showcase */
+    .product-showcase-wrapper .swiper {
+        height: 310px !important;
+    }
+
+    /* Mobile Orders Stepper & Header */
+    .order-stage-icon {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 0.75rem !important;
+    }
+    .order-stage-label {
+        font-size: 0.64rem !important;
+        line-height: 1.15;
+    }
+}
+
+/* Mobile Navbar Collapse Scroll & Clean Spacing */
+@media (max-width: 991.98px) {
+    #navbarCollapse.show,
+    #navbarCollapse.collapsing {
+        max-height: 82vh;
+        overflow-y: auto;
+        padding-bottom: 12px;
+    }
+}
+
+/* Override Bootstrap Accordion & List Group with Royal Indigo */
+.accordion-button:not(.collapsed) {
+    color: var(--primary) !important;
+    background-color: var(--primary-subtle) !important;
+    box-shadow: inset 0 -1px 0 rgba(79, 70, 229, 0.15) !important;
+}
+
+.accordion-button:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.2) !important;
+}
+
+.list-group-item.active {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #ffffff !important;
+}
+
+/* Horizontal scrollable mobile tabs without ugly scrollbar */
+.mobile-tabs-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.mobile-tabs-scroll::-webkit-scrollbar {
+    display: none;
 }

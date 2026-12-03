@@ -19,9 +19,32 @@ export default function ProfilePage() {
     
     return (
         <div className="container my-3">
-            <div className='row'>
-                <div className="col-lg-3">
-                    <div className="list-group">
+            {/* Mobile Horizontal Scrollable Navigation Pills */}
+            <div className="d-flex d-lg-none overflow-auto gap-2 pb-2 mb-3 mobile-tabs-scroll">
+                {["Profile", "Update Profile", "Address", "Orders", "Wishlist"].map((tab) => (
+                    <button
+                        key={tab}
+                        type="button"
+                        className={`btn btn-sm rounded-pill px-3 py-2 fw-semibold flex-shrink-0 ${
+                            option === tab ? "btn-primary text-white shadow-sm" : "btn-light border text-secondary"
+                        }`}
+                        onClick={() => setOption(tab)}
+                    >
+                        {tab}
+                    </button>
+                ))}
+                <Link to="/cart" className="btn btn-sm btn-light border text-secondary rounded-pill px-3 py-2 fw-semibold flex-shrink-0">
+                    Cart
+                </Link>
+                <Link to="/checkout" className="btn btn-sm btn-light border text-secondary rounded-pill px-3 py-2 fw-semibold flex-shrink-0">
+                    Checkout
+                </Link>
+            </div>
+
+            <div className='row g-3'>
+                {/* Desktop Sidebar */}
+                <div className="col-lg-3 d-none d-lg-block">
+                    <div className="list-group shadow-sm rounded-3 overflow-hidden">
                         <button type="button" className={`list-group-item list-group-item-action mb-1 ${option === "Profile" ? 'active' :''} `} onClick={() => setOption("Profile")} >Profile</button>
                         <button type="button" className={`list-group-item list-group-item-action mb-1 ${option === "Update Profile" ? 'active' :''} `} onClick={() => setOption("Update Profile")} >Update Profile</button>
                         <button type="button" className={`list-group-item list-group-item-action mb-1 ${option === "Address" ? 'active' :''} `} onClick={() => setOption("Address")} >Address</button>
@@ -32,7 +55,7 @@ export default function ProfilePage() {
                     </div>
                 </div>
                 
-                <div className="col-md-9">
+                <div className="col-lg-9">
                     <div className={`${option==="Profile"?"d-block":"d-none"}`}>
                         <h5 className='bg-primary text-center p-2 text-light' >Your Profile</h5>
                       <Profile option={option}/>

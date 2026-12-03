@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -28,17 +28,39 @@ export default function Navbar() {
     let dispatch = useDispatch()
 
     let navigate = useNavigate()
+    let location = useLocation()
     let [searchTerm, setSearchTerm] = useState("")
+
+    function closeMobileMenu() {
+        const collapseEl = document.getElementById("navbarCollapse")
+        if (collapseEl && collapseEl.classList.contains("show")) {
+            if (window.bootstrap && window.bootstrap.Collapse) {
+                const bsCollapse = window.bootstrap.Collapse.getInstance(collapseEl) || new window.bootstrap.Collapse(collapseEl, { toggle: false })
+                bsCollapse.hide()
+            } else {
+                collapseEl.classList.remove("show")
+            }
+        }
+        const toggler = document.querySelector('[data-bs-target="#navbarCollapse"]')
+        if (toggler) toggler.setAttribute("aria-expanded", "false")
+    }
+
+    useEffect(() => {
+        closeMobileMenu()
+        setUserDropdownOpen(false)
+    }, [location.pathname, location.search])
 
     function handleSearchSubmit(e) {
         e.preventDefault()
         if (searchTerm.trim()) {
+            closeMobileMenu()
             navigate(`/shop?search=${encodeURIComponent(searchTerm.trim())}`)
             setSearchTerm("")
         }
     }
 
     function logOut() {
+        closeMobileMenu()
         localStorage.clear()
         navigate('/login')
     }

@@ -298,7 +298,7 @@ export default function Cart({ title, selected }) {
       {
         data.length ?
           <>
-            <div className="table-responsive shadow-sm rounded-4 overflow-hidden border mb-4">
+            <div className="d-none d-md-block table-responsive shadow-sm rounded-4 overflow-hidden border mb-4">
               <table className='table table-hover align-middle mb-0'>
                 <thead className="table-light">
                   <tr>
@@ -353,6 +353,63 @@ export default function Cart({ title, selected }) {
                   }
                 </tbody>
               </table>
+            </div>
+
+            <div className="d-md-none d-flex flex-column gap-3 mb-4">
+              {data.map(item => (
+                <div key={item.id} className="card border rounded-4 shadow-sm">
+                  <div className="card-body p-3">
+                    <div className="d-flex gap-3 align-items-start">
+                      {title === "Cart" && (
+                        <Link to={`/product/${item.product || item.productId || ''}`} className="flex-shrink-0 text-decoration-none">
+                          <img
+                            src={item.pic ? `${import.meta.env.VITE_APP_IMAGE_SERVER}${item.pic}` : "/noimage.png"}
+                            className="rounded-3 border bg-light"
+                            style={{ width: 64, height: 64, objectFit: "contain" }}
+                            alt={item.name}
+                          />
+                        </Link>
+                      )}
+                      <div className="flex-grow-1 min-width-0">
+                        <div className="d-flex justify-content-between align-items-start gap-2">
+                          <Link to={`/product/${item.product || item.productId || ''}`} className="fw-bold text-dark text-decoration-none text-truncate d-block">
+                            {item.name}
+                          </Link>
+                          {title === "Cart" && (
+                            <button className="btn btn-outline-danger btn-sm rounded-circle flex-shrink-0" style={{ width: 30, height: 30, padding: 0 }} onClick={() => deleteRecord(item.id)} title="Remove item">
+                              <i className="bi bi-trash"></i>
+                            </button>
+                          )}
+                        </div>
+                        {item.stockQuantity != null && (
+                          <small className="text-muted d-block mb-1">({item.stockQuantity} available)</small>
+                        )}
+                        <div className="d-flex flex-wrap gap-1 mt-1">
+                          {title === "Cart" && <span className="badge bg-light text-secondary border">{item.brand || "ApniShop"}</span>}
+                          <span className="badge bg-light text-dark border">{item.color}</span>
+                          <span className="badge bg-light text-dark border">{item.size}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                      <div>
+                        <small className="text-muted d-block">&#8377; {Number(item.price || 0).toLocaleString("en-IN")} each</small>
+                        <span className="fw-bold text-primary">&#8377; {Number(item.total || 0).toLocaleString("en-IN")}</span>
+                      </div>
+                      {title === "Cart" ? (
+                        <div className="input-group input-group-sm rounded-pill overflow-hidden border" style={{ width: 110 }}>
+                          <button className="btn btn-light border-0 px-2" onClick={() => updateRecord(item.id, "Dec")}><i className="bi bi-dash"></i></button>
+                          <span className="form-control text-center border-0 bg-transparent fw-bold p-0 d-flex align-items-center justify-content-center">{item.qty}</span>
+                          <button className="btn btn-light border-0 px-2" onClick={() => updateRecord(item.id, "Inc")}><i className="bi bi-plus"></i></button>
+                        </div>
+                      ) : (
+                        <span className="badge bg-light text-dark border px-3 py-2">Qty: {item.qty}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
 
             <div className='row'>
