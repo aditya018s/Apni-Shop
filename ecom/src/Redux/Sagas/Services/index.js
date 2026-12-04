@@ -1,3 +1,11 @@
+import {
+    invalidateCollectionCache,
+    readCollectionCache,
+    writeCollectionCache,
+} from "../../catalogCache";
+
+const inflightGets = new Map();
+
 async function parseSafeJson(response) {
     const text = await response.text();
     if (!text) return null;
@@ -20,6 +28,7 @@ export async function createRecord(collection, payload) {
             body: JSON.stringify(payload)
         })
         if (!response.ok) return null;
+        invalidateCollectionCache(collection);
         return await parseSafeJson(response);
     }
     catch (error) {
@@ -40,6 +49,7 @@ export async function createMultipartRecord(collection, payload) {
             body: payload
         })
         if (!response.ok) return null;
+        invalidateCollectionCache(collection);
         return await parseSafeJson(response);
     }
     catch (error) {
@@ -56,7 +66,7 @@ function authHeaders(extra = {}) {
     };
 }
 
-export async function getRecord(collection) {
+async function fetchCollectionWithRetry(collection) {
     const maxAttempts = 3;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
@@ -66,23 +76,38 @@ export async function getRecord(collection) {
             });
             if (response.ok) {
                 const data = await parseSafeJson(response);
+                if (Array.isArray(data)) {
+                    writeCollectionCache(collection, data);
+                    return data;
+                }
                 return data ?? [];
             }
             if (attempt < maxAttempts && [502, 503, 504].includes(response.status)) {
                 await new Promise(r => setTimeout(r, attempt * 2500));
                 continue;
             }
-            return [];
+            return readCollectionCache(collection, true) ?? [];
         } catch (error) {
             console.log(`Error While Getting Record in API Calling Service (attempt ${attempt}): ${error}`);
             if (attempt < maxAttempts) {
                 await new Promise(r => setTimeout(r, attempt * 2500));
                 continue;
             }
-            return [];
+            return readCollectionCache(collection, true) ?? [];
         }
     }
-    return [];
+    return readCollectionCache(collection, true) ?? [];
+}
+
+export async function getRecord(collection) {
+    if (inflightGets.has(collection)) {
+        return inflightGets.get(collection);
+    }
+    const promise = fetchCollectionWithRetry(collection).finally(() => {
+        inflightGets.delete(collection);
+    });
+    inflightGets.set(collection, promise);
+    return promise;
 }
 
 //use this functon if payload has only text data(no file field )
@@ -98,6 +123,7 @@ export async function updateRecord(collection, payload) {
             body: JSON.stringify(payload)
         })
         if (!response.ok) return null;
+        invalidateCollectionCache(collection);
         return await parseSafeJson(response);
     }
     catch (error) {
@@ -121,6 +147,7 @@ export async function updateMultipartRecord(collection, payload) {
             body: isFormData ? payload : JSON.stringify(payload)
         })
         if (!response.ok) return null;
+        invalidateCollectionCache(collection);
         return await parseSafeJson(response);
     }
     catch (error) {
@@ -142,6 +169,7 @@ export async function deleteRecord(collection, payload) {
 
         })
         if (!response.ok) return null;
+        invalidateCollectionCache(collection);
         return await parseSafeJson(response);
     }
     catch (error) {

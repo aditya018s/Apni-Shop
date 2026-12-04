@@ -4,6 +4,8 @@ import com.apnishop.backend.entity.Features;
 import com.apnishop.backend.repository.FeaturesRepository;
 import com.apnishop.backend.service.FeaturesService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +17,7 @@ public class FeaturesServiceImpl implements FeaturesService {
     private FeaturesRepository repo;
 
     @Override
+    @Cacheable("features")
     public List<Features> getAll() {
         return repo.findAll();
     }
@@ -25,11 +28,13 @@ public class FeaturesServiceImpl implements FeaturesService {
     }
 
     @Override
+    @CacheEvict(value = "features", allEntries = true)
     public Features create(Features features) {
         return repo.save(features);
     }
 
     @Override
+    @CacheEvict(value = "features", allEntries = true)
     public Features update(Long id, Features features) {
         Features f = repo.findById(id).orElse(new Features());
         f.setId(id);
@@ -41,6 +46,7 @@ public class FeaturesServiceImpl implements FeaturesService {
     }
 
     @Override
+    @CacheEvict(value = "features", allEntries = true)
     public void delete(Long id) {
         repo.deleteById(id);
     }

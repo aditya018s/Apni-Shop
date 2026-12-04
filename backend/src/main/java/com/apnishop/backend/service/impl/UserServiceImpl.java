@@ -6,6 +6,7 @@ import com.apnishop.backend.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -13,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,6 +35,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<User> getOne(Long id) {
         return repo.findById(id);
     }
@@ -75,6 +78,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public Map<String, Object> update(Long id, String name, String phone, String password, MultipartFile pic, User body) throws IOException {
         User user = repo.findById(id).orElseThrow();
         if (body != null) {
@@ -95,7 +99,14 @@ public class UserServiceImpl implements UserService {
             if (body.getPassword() != null && !body.getPassword().isEmpty()) {
                 user.setPassword(passwordEncoder.encode(body.getPassword()));
             }
-            if (body.getAddress() != null) user.setAddress(body.getAddress());
+            if (body.getAddress() != null) {
+                if (user.getAddress() == null) {
+                    user.setAddress(new ArrayList<>(body.getAddress()));
+                } else {
+                    user.getAddress().clear();
+                    user.getAddress().addAll(body.getAddress());
+                }
+            }
             if (body.getStatus() != null) user.setStatus(body.getStatus());
             if (body.getRole() != null) user.setRole(body.getRole().toLowerCase());
         } else {

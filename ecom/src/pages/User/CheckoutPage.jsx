@@ -7,21 +7,35 @@ export default function CheckoutPage() {
     deliveryAddress: {},
     paymentMode: 'COD'
   })
+  let [selectedIndex, setSelectedIndex] = useState(0)
   let [address, setAddress] = useState([])
   let [loading, setLoading] = useState(true)
+  let [sessionExpired, setSessionExpired] = useState(false)
 
   useEffect(() => {
     (async () => {
       try {
-        let response = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/user/${localStorage.getItem('userid')}`, {
+        const userId = localStorage.getItem('userid')
+        const token = localStorage.getItem('token')
+        if (!userId || !token) {
+          setSessionExpired(true)
+          return
+        }
+        let response = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/user/${userId}`, {
           headers: {
             "content-type": "application/json",
-            "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
+            "Authorization": `Bearer ${token}`
           }
         })
+        if (response.status === 401 || response.status === 403) {
+          localStorage.clear()
+          setSessionExpired(true)
+          return
+        }
         response = await response.json()
         if (response.address && Array.isArray(response.address) && response.address.length > 0) {
           setAddress(response.address)
+          setSelectedIndex(0)
           setSelected(prev => ({ ...prev, deliveryAddress: response.address[0] }))
         }
       } catch (err) {
@@ -55,7 +69,7 @@ export default function CheckoutPage() {
                   <span className="badge bg-primary text-white rounded-circle me-2 d-inline-flex align-items-center justify-content-center" style={{ width: 24, height: 24 }}>1</span>
                   Delivery Address
                 </h6>
-                <Link to="/profile" className="btn btn-sm btn-link text-primary text-decoration-none fw-semibold p-0">
+                <Link to="/profile?option=Address" className="btn btn-sm btn-link text-primary text-decoration-none fw-semibold p-0">
                   <i className="bi bi-gear me-1"></i>Manage Addresses
                 </Link>
               </div>
@@ -66,19 +80,28 @@ export default function CheckoutPage() {
                     <div className="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
                     Loading saved addresses...
                   </div>
+                ) : sessionExpired ? (
+                  <div className="text-center py-4 bg-light rounded-3 border">
+                    <i className="bi bi-shield-lock fs-1 text-warning d-block mb-2"></i>
+                    <h6 className="fw-bold text-dark">Session Expired</h6>
+                    <p className="small text-muted mb-3">Please sign in again to load your saved delivery addresses.</p>
+                    <Link to="/login" className="btn btn-primary btn-sm rounded-pill px-4">
+                      Sign In
+                    </Link>
+                  </div>
                 ) : address.length === 0 ? (
                   <div className="text-center py-4 bg-light rounded-3 border">
                     <i className="bi bi-geo-alt fs-1 text-muted d-block mb-2"></i>
                     <h6 className="fw-bold text-dark">No Delivery Address Found</h6>
                     <p className="small text-muted mb-3">Please add a shipping address in your profile to complete this order.</p>
-                    <Link to="/profile" className="btn btn-primary btn-sm rounded-pill px-4">
+                    <Link to="/profile?option=Address" className="btn btn-primary btn-sm rounded-pill px-4">
                       <i className="bi bi-plus-lg me-1"></i>Add Address in Profile
                     </Link>
                   </div>
                 ) : (
                   <div className="d-flex flex-column gap-3">
                     {address.map((item, index) => {
-                      const isSelected = selected.deliveryAddress?.address === item.address
+                      const isSelected = selectedIndex === index
                       return (
                         <div
                           key={index}
@@ -88,7 +111,10 @@ export default function CheckoutPage() {
                               : 'border border-secondary-subtle bg-white hover-shadow'
                           }`}
                           style={{ cursor: 'pointer' }}
-                          onClick={() => setSelected({ ...selected, deliveryAddress: item })}
+                          onClick={() => {
+                            setSelectedIndex(index)
+                            setSelected({ ...selected, deliveryAddress: item })
+                          }}
                         >
                           <div className="d-flex align-items-start justify-content-between">
                             <div className="d-flex align-items-center gap-2 mb-2">

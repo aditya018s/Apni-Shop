@@ -9,59 +9,7 @@ import {
   updateMultipartRecord,
   deleteRecord,
 } from "./Services/index";
-
-function inferFromName(name, pairs) {
-  const lower = String(name || "").toLowerCase();
-  for (const [needle, label] of pairs) {
-    if (lower.includes(needle)) return label;
-  }
-  return "";
-}
-
-function normalizeProduct(p) {
-  if (!p) return p;
-  const maincategory =
-    p.subCategory?.mainCategory?.name ||
-    inferFromName(p.name, [
-      ["female", "Female"],
-      ["women", "Female"],
-      ["kids", "Kids"],
-      ["kid", "Kids"],
-      ["male", "Male"],
-      ["men", "Male"],
-      ["electronic", "Electronics"],
-      ["gym", "Gym Equipments"],
-      ["furniture", "Furniture"],
-    ]);
-  const subcategory =
-    p.subCategory?.name ||
-    inferFromName(p.name, [
-      ["jeans", "Jeans"],
-      ["tshirt", "Tshirt"],
-      ["t-shirt", "Tshirt"],
-      ["shirt", "Shirt"],
-      ["trouser", "Trousers"],
-      ["jacket", "Jacket"],
-    ]);
-  const brand =
-    p.brand?.name ||
-    inferFromName(p.name, [
-      ["tommy hilfiger", "Tommy Hilfiger"],
-      ["adidas", "Adidas"],
-      ["mufti", "Mufti"],
-      ["cobb", "Cobb"],
-      ["nike", "Nike"],
-      ["puma", "Puma"],
-      ["levis", "Levis"],
-    ]);
-
-  return {
-    ...p,
-    brand,
-    subcategory,
-    maincategory,
-  };
-}
+import { normalizeProduct } from "../catalogCache";
 
 function* createSaga(action) {
   let response = yield createMultipartRecord("product", action.payload);

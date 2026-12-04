@@ -6,14 +6,24 @@ export default function Profile({option}) {
 
     useEffect(()=>{
         (async()=>{
-            let response=await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/user/${localStorage.getItem('userid')}`,{
+            const userId = localStorage.getItem('userid')
+            const token = localStorage.getItem("token")
+            if(!userId || !token) return
+            let response=await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/user/${userId}`,{
             headers:{
                 "content-type":"application/json",
-                "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
+                "Authorization": `Bearer ${token}`
             }
             })
-            response =await response.json()
-            setData({...response})
+            if(response.status === 401 || response.status === 403){
+                localStorage.clear()
+                window.location.href = "/login"
+                return
+            }
+            if(response.ok){
+                response =await response.json()
+                setData({...response})
+            }
         })()
     },[option])
   return (

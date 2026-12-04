@@ -4,6 +4,8 @@ import com.apnishop.backend.entity.Testimonial;
 import com.apnishop.backend.repository.TestimonialRepository;
 import com.apnishop.backend.service.TestimonialService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,11 +24,13 @@ public class TestimonialServiceImpl implements TestimonialService {
     private TestimonialRepository repo;
 
     @Override
+    @Cacheable("testimonials")
     public List<Testimonial> getAll() {
         return repo.findAll();
     }
 
     @Override
+    @CacheEvict(value = "testimonials", allEntries = true)
     public Testimonial create(String name, String designation, String review, String rating, String status, MultipartFile pic) throws IOException {
         Testimonial t = new Testimonial();
         if (name != null) t.setName(name);
@@ -39,6 +43,7 @@ public class TestimonialServiceImpl implements TestimonialService {
     }
 
     @Override
+    @CacheEvict(value = "testimonials", allEntries = true)
     public Testimonial update(Long id, String name, String designation, String review, String rating, String status, MultipartFile pic) throws IOException {
         Testimonial t = repo.findById(id).orElse(new Testimonial());
         t.setId(id);
@@ -52,6 +57,7 @@ public class TestimonialServiceImpl implements TestimonialService {
     }
 
     @Override
+    @CacheEvict(value = "testimonials", allEntries = true)
     public void delete(Long id) {
         repo.deleteById(id);
     }

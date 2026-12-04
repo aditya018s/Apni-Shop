@@ -38,8 +38,18 @@ export default function UpdateProfile({setOption}) {
                     "content-type":"application/json",
                     "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
                 },
-                body:JSON.stringify({...data})
+                body:JSON.stringify({
+                    name: data.name,
+                    username: data.username,
+                    email: data.email,
+                    phone: data.phone
+                })
             })
+            if(response.status === 401 || response.status === 403){
+                localStorage.clear()
+                window.location.href = "/login"
+                return
+            }
             response=await response.json()
             if(response && response.result === 1)
                 setOption("Profile")

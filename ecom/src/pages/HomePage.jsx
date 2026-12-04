@@ -278,11 +278,15 @@ export default function HomePage() {
       <About />
       {ProductStateData.length === 0 ? (
         <div className="container py-5">
-          <div className="d-flex justify-content-between align-items-center mb-4">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             <div>
               <span className="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-bold mb-2">Loading Catalog</span>
-              <h3 className="fw-bold text-dark mb-0">Fetching Latest Products...</h3>
+              <h3 className="fw-bold text-dark mb-0">Waking Up Server & Fetching Products...</h3>
+              <small className="text-muted">First load after server sleep can take up to 30–45 seconds.</small>
             </div>
+            <button type="button" onClick={() => dispatch(getProduct())} className="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
+              <i className="bi bi-arrow-clockwise me-1"></i>Retry
+            </button>
           </div>
           <div className="row g-2 g-md-4 placeholder-glow">
             {[1, 2, 3, 4].map((n) => (

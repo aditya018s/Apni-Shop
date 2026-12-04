@@ -394,18 +394,26 @@ export default function ShopPage() {
 
           {/* Products Grid */}
           {ProductStateData.length === 0 ? (
-            <div className="row g-2 g-md-4 placeholder-glow">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div className="col-xl-4 col-lg-4 col-md-6 col-6" key={n}>
-                  <div className="card border rounded-4 p-3 h-100 shadow-sm">
-                    <div className="placeholder col-12 rounded-3 mb-3" style={{ height: "190px", backgroundColor: "#e2e8f0" }}></div>
-                    <span className="placeholder col-5 rounded mb-2"></span>
-                    <span className="placeholder col-10 rounded mb-2"></span>
-                    <span className="placeholder col-7 rounded mb-3"></span>
-                    <span className="placeholder col-12 rounded-pill py-3"></span>
+            <div>
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-1">
+                <small className="text-muted">Waking up server & loading catalog (first cold load may take 30–45s)...</small>
+                <button type="button" onClick={() => dispatch(getProduct())} className="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
+                  <i className="bi bi-arrow-clockwise me-1"></i>Retry
+                </button>
+              </div>
+              <div className="row g-2 g-md-4 placeholder-glow">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <div className="col-xl-4 col-lg-4 col-md-6 col-6" key={n}>
+                    <div className="card border rounded-4 p-3 h-100 shadow-sm">
+                      <div className="placeholder col-12 rounded-3 mb-3" style={{ height: "190px", backgroundColor: "#e2e8f0" }}></div>
+                      <span className="placeholder col-5 rounded mb-2"></span>
+                      <span className="placeholder col-10 rounded mb-2"></span>
+                      <span className="placeholder col-7 rounded mb-3"></span>
+                      <span className="placeholder col-12 rounded-pill py-3"></span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           ) : data.length === 0 ? (
             <div className="card shadow-sm border-0 rounded-4 text-center py-5 my-4">

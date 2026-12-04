@@ -1,5 +1,11 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import { useDispatch } from 'react-redux'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { getProduct } from './Redux/ActionCreators/ProductActionCreator'
+import { getMaincategory } from './Redux/ActionCreators/MaincategoryActionCreator'
+import { getSubcategory } from './Redux/ActionCreators/SubcategoryActionCreator'
+import { getBrand } from './Redux/ActionCreators/BrandActionCreator'
+import { getSetting } from './Redux/ActionCreators/SettingActionCreator'
 import Navbar from './component/Navbar'
 import Footer from './component/Footer'
 import HomePage from './pages/HomePage'
@@ -62,6 +68,17 @@ import ScrollToTop from './component/ScrollToTop'
 
 
 export default function App() {
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    // Pre-warm and refresh core catalog endpoints on app boot (deduplicated in Services/index.js)
+    dispatch(getSetting())
+    dispatch(getMaincategory())
+    dispatch(getSubcategory())
+    dispatch(getBrand())
+    dispatch(getProduct())
+  }, [dispatch])
+
   return (
     <BrowserRouter>
       <ScrollToTop />
