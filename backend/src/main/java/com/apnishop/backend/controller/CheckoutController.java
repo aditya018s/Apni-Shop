@@ -34,7 +34,7 @@ public class CheckoutController {
 
     // Admin: update order status
     @PutMapping("/{id}")
-    public Checkout updateStatus(@PathVariable Long id, @RequestBody Map<String, String> payload) {
+    public Checkout updateStatus(@PathVariable Long id, @RequestBody Map<String, Object> payload) {
         return service.updateStatus(id, payload);
     }
 

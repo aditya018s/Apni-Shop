@@ -158,7 +158,7 @@ export default function AdminProductUpdatePage() {
     formData.append("stock", data.stock)
     formData.append("stockQuantity", parseInt(data.stockQuantity))
     formData.append("status", data.status)
-    formData.append("description", rte.getHTMLCode())
+    formData.append("description", rte && typeof rte.getHTMLCode === "function" ? rte.getHTMLCode() : (data.description || ""))
     data.color.forEach(c => formData.append("color", c))
     data.size.forEach(s => formData.append("size", s))
     data.pic.forEach(p => { if (p instanceof File) formData.append("pic", p) })
@@ -169,8 +169,10 @@ export default function AdminProductUpdatePage() {
   }
 
    useEffect(() => {
-    rte = new window.RichTextEditor(refdiv.current);
-    rte.setHTMLCode("");
+    if (window.RichTextEditor && refdiv.current) {
+      rte = new window.RichTextEditor(refdiv.current);
+      rte.setHTMLCode("");
+    }
   }, []);
 
   useEffect(() => {

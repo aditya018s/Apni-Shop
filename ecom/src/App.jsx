@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getProduct } from './Redux/ActionCreators/ProductActionCreator'
 import { getMaincategory } from './Redux/ActionCreators/MaincategoryActionCreator'
 import { getSubcategory } from './Redux/ActionCreators/SubcategoryActionCreator'
@@ -67,6 +67,20 @@ import AdminUserUpdatePage from './pages/Admin/User/AdminUserUpdatePage'
 import ScrollToTop from './component/ScrollToTop'
 
 
+function ProtectedRoute({ children }) {
+  const isLoggedIn = Boolean(localStorage.getItem("login") && localStorage.getItem("token"))
+  return isLoggedIn ? children : <Navigate to="/login" replace />
+}
+
+function AdminRoute({ children, superAdminOnly = false }) {
+  const isLoggedIn = Boolean(localStorage.getItem("login") && localStorage.getItem("token"))
+  if (!isLoggedIn) return <Navigate to="/login" replace />
+  const role = (localStorage.getItem("role") || "user").toLowerCase()
+  if (role === "user" || role === "buyer") return <Navigate to="/profile" replace />
+  if (superAdminOnly && role !== "superadmin") return <Navigate to="/admin" replace />
+  return children
+}
+
 export default function App() {
   const dispatch = useDispatch()
 
@@ -100,73 +114,50 @@ export default function App() {
         <Route path='/login' element={<LoginPage />} />
         <Route path='/forgot-password' element={<ForgotPasswordPage />} />
 
-        {
-          localStorage.getItem("login") ? <>
+        <Route path='/profile' element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+        <Route path='/cart' element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
+        <Route path='/checkout' element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+        <Route path='/order-confirmation' element={<ProtectedRoute><OrderConfirmation /></ProtectedRoute>} />
 
-            <Route path='/profile' element={<ProfilePage />} />
-            <Route path='/cart' element={<CartPage />} />
-            <Route path='/checkout' element={<CheckoutPage />} />
-            <Route path='/order-confirmation' element={<OrderConfirmation />} />
+        <Route path='/admin' element={<AdminRoute><AdminHomePage /></AdminRoute>} />
 
-          </> : null
-        }
+        <Route path='/admin/maincategory' element={<AdminRoute><AdminMaincategoryPage /></AdminRoute>} />
+        <Route path='/admin/maincategory/create' element={<AdminRoute><AdminMaincategoryCreatePage /></AdminRoute>} />
+        <Route path='/admin/maincategory/update/:id' element={<AdminRoute><AdminMaincategoryUpdatePage /></AdminRoute>} />
 
-        {
-          localStorage.getItem("login") && localStorage.getItem("role") !== "user" ?
-            <>
-              <Route path='/admin' element={<AdminHomePage />} />
+        <Route path='/admin/subcategory' element={<AdminRoute><AdminSubcategoryPage /></AdminRoute>} />
+        <Route path='/admin/subcategory/create' element={<AdminRoute><AdminSubcategoryCreatePage /></AdminRoute>} />
+        <Route path='/admin/subcategory/update/:id' element={<AdminRoute><AdminSubcategoryUpdatePage /></AdminRoute>} />
 
-              <Route path='/admin/maincategory' element={<AdminMaincategoryPage />} />
-              <Route path='/admin/maincategory/create' element={<AdminMaincategoryCreatePage />} />
-              <Route path='/admin/maincategory/update/:id' element={<AdminMaincategoryUpdatePage />} />
+        <Route path='/admin/brand' element={<AdminRoute><AdminBrandPage /></AdminRoute>} />
+        <Route path='/admin/brand/create' element={<AdminRoute><AdminBrandCreatePage /></AdminRoute>} />
+        <Route path='/admin/brand/update/:id' element={<AdminRoute><AdminBrandUpdatePage /></AdminRoute>} />
 
-              <Route path='/admin/subcategory' element={<AdminSubcategoryPage />} />
-              <Route path='/admin/subcategory/create' element={<AdminSubcategoryCreatePage />} />
-              <Route path='/admin/subcategory/update/:id' element={<AdminSubcategoryUpdatePage />} />
+        <Route path='/admin/features' element={<AdminRoute><AdminFeaturesPage /></AdminRoute>} />
+        <Route path='/admin/features/create' element={<AdminRoute><AdminFeaturesCreatePage /></AdminRoute>} />
+        <Route path='/admin/features/update/:id' element={<AdminRoute><AdminFeaturesUpdatePage /></AdminRoute>} />
 
-              <Route path='/admin/brand' element={<AdminBrandPage />} />
-              <Route path='/admin/brand/create' element={<AdminBrandCreatePage />} />
-              <Route path='/admin/brand/update/:id' element={<AdminBrandUpdatePage />} />
+        <Route path='/admin/faq' element={<AdminRoute><AdminFaqPage /></AdminRoute>} />
+        <Route path='/admin/faq/create' element={<AdminRoute><AdminFaqCreatePage /></AdminRoute>} />
+        <Route path='/admin/faq/update/:id' element={<AdminRoute><AdminFaqUpdatePage /></AdminRoute>} />
 
-              <Route path='/admin/features' element={<AdminFeaturesPage />} />
-              <Route path='/admin/features/create' element={<AdminFeaturesCreatePage />} />
-              <Route path='/admin/features/update/:id' element={<AdminFeaturesUpdatePage />} />
+        <Route path='/admin/product' element={<AdminRoute><AdminProductPage /></AdminRoute>} />
+        <Route path='/admin/product/create' element={<AdminRoute><AdminProductCreatePage /></AdminRoute>} />
+        <Route path='/admin/product/update/:id' element={<AdminRoute><AdminProductUpdatePage /></AdminRoute>} />
 
+        <Route path='/admin/setting' element={<AdminRoute><AdminSettingPage /></AdminRoute>} />
 
-              <Route path='/admin/faq' element={<AdminFaqPage />} />
-              <Route path='/admin/faq/create' element={<AdminFaqCreatePage />} />
-              <Route path='/admin/faq/update/:id' element={<AdminFaqUpdatePage />} />
+        <Route path='/admin/newsletter' element={<AdminRoute><AdminNewsletterPage /></AdminRoute>} />
+        <Route path='/admin/coupon' element={<AdminRoute><AdminCouponPage /></AdminRoute>} />
+        <Route path='/admin/contactus' element={<AdminRoute><AdminContactUsPage /></AdminRoute>} />
+        <Route path='/admin/contactus/show/:id' element={<AdminRoute><AdminContactUsShowPage /></AdminRoute>} />
 
+        <Route path='/admin/checkout' element={<AdminRoute><AdminCheckoutPage /></AdminRoute>} />
+        <Route path='/admin/checkout/show/:id' element={<AdminRoute><AdminCheckoutShowPage /></AdminRoute>} />
 
-
-              <Route path='/admin/product' element={<AdminProductPage />} />
-              <Route path='/admin/product/create' element={<AdminProductCreatePage />} />
-              <Route path='/admin/product/update/:id' element={<AdminProductUpdatePage />} />
-
-              <Route path='/admin/setting' element={<AdminSettingPage />} />
-
-              <Route path='/admin/newsletter' element={<AdminNewsletterPage />} />
-              <Route path='/admin/coupon' element={<AdminCouponPage />} />
-              <Route path='/admin/contactus' element={<AdminContactUsPage />} />
-              <Route path='/admin/contactus/show/:id' element={<AdminContactUsShowPage />} />
-
-              <Route path='/admin/checkout' element={<AdminCheckoutPage />} />
-              <Route path='/admin/checkout/show/:id' element={<AdminCheckoutShowPage />} />
-
-              {
-                localStorage.getItem("role") === "superadmin" ?
-                  <>
-                    <Route path='/admin/user' element={<AdminUserPage />} />
-                    <Route path='/admin/user/create' element={<AdminUserCreatePage />} />
-                    <Route path='/admin/user/update/:id' element={<AdminUserUpdatePage />} />
-
-                  </> : null
-              }
-
-
-            </> :
-            null
-        }
+        <Route path='/admin/user' element={<AdminRoute superAdminOnly><AdminUserPage /></AdminRoute>} />
+        <Route path='/admin/user/create' element={<AdminRoute superAdminOnly><AdminUserCreatePage /></AdminRoute>} />
+        <Route path='/admin/user/update/:id' element={<AdminRoute superAdminOnly><AdminUserUpdatePage /></AdminRoute>} />
         <Route path='/*' element={<ErrorPage />} />
       </Routes>
       <Footer />

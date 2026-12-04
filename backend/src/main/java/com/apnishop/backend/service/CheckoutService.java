@@ -7,6 +7,6 @@ import java.util.Map;
 public interface CheckoutService {
     List<Checkout> getOrders(Long userid);
     Checkout placeOrder(Map<String, Object> payload);
-    Checkout updateStatus(Long id, Map<String, String> payload);
+    Checkout updateStatus(Long id, Map<String, Object> payload);
     void delete(Long id);
 }

@@ -1,6 +1,8 @@
 package com.apnishop.backend.exception;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -8,6 +10,9 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
+
+import java.io.IOException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -73,8 +78,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(body);
     }
 
+    @ExceptionHandler({AsyncRequestNotUsableException.class, IOException.class})
+    public ResponseEntity<Map<String, Object>> handleClientAbort(Exception ex, HttpServletResponse response) {
+        String msg = ex.getMessage() != null ? ex.getMessage().toLowerCase() : "";
+        if (ex instanceof AsyncRequestNotUsableException || msg.contains("broken pipe") || msg.contains("connection reset")) {
+            return null;
+        }
+        return handleGlobalException(ex, response);
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleGlobalException(Exception ex) {
+    public ResponseEntity<Map<String, Object>> handleGlobalException(Exception ex, HttpServletResponse response) {
+        if (response != null && response.isCommitted()) {
+            return null;
+        }
+
         System.err.println("Unhandled Exception in ApniShop backend: " + ex.getMessage());
         ex.printStackTrace();
 
@@ -83,6 +101,8 @@ public class GlobalExceptionHandler {
         body.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
         body.put("error", "Internal Server Error");
         body.put("message", ex.getMessage() != null ? ex.getMessage() : "An unexpected server error occurred");
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body);
     }
 }

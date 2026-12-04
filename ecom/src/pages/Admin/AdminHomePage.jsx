@@ -33,9 +33,9 @@ export default function AdminHomePage() {
   }, [dispatch])
 
   // Compute Metrics
-  let orders = Array.isArray(CheckoutStateData) ? CheckoutStateData : []
-  let products = Array.isArray(ProductStateData) ? ProductStateData : []
-  let users = Array.isArray(UserStateData) ? UserStateData : []
+  let orders = Array.isArray(CheckoutStateData) ? CheckoutStateData.filter(x => x && x.id) : []
+  let products = Array.isArray(ProductStateData) ? ProductStateData.filter(x => x && x.id) : []
+  let users = Array.isArray(UserStateData) ? UserStateData.filter(x => x && x.id) : []
 
   let totalRevenue = orders.reduce((sum, o) => sum + (o.total || o.totalAmount || 0), 0)
   let lowStockProducts = products.filter(p => (p.stockQuantity != null && p.stockQuantity <= 5) || !p.stock)

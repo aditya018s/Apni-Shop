@@ -57,6 +57,15 @@ public class ProductServiceImpl implements ProductService {
         return opt;
     }
 
+    private Long parseId(String val) {
+        if (val == null || val.isBlank()) return null;
+        try {
+            return Long.parseLong(val.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     @Override
     @Caching(evict = {
         @CacheEvict(value = "products", allEntries = true),
@@ -75,10 +84,12 @@ public class ProductServiceImpl implements ProductService {
         p.setColor(color != null ? color : new ArrayList<>());
         p.setSize(size != null ? size : new ArrayList<>());
 
-        if (subcategoryId != null)
-            subCatRepo.findById(Long.parseLong(subcategoryId)).ifPresent(p::setSubCategory);
-        if (brandId != null)
-            brandRepo.findById(Long.parseLong(brandId)).ifPresent(p::setBrand);
+        Long parsedSubId = parseId(subcategoryId);
+        if (parsedSubId != null)
+            subCatRepo.findById(parsedSubId).ifPresent(p::setSubCategory);
+        Long parsedBrandId = parseId(brandId);
+        if (parsedBrandId != null)
+            brandRepo.findById(parsedBrandId).ifPresent(p::setBrand);
 
         List<String> picPaths = new ArrayList<>();
         if (pic != null) {
@@ -109,10 +120,12 @@ public class ProductServiceImpl implements ProductService {
         if (description != null) p.setDescription(description);
         if (color != null) p.setColor(color);
         if (size != null) p.setSize(size);
-        if (subcategoryId != null)
-            subCatRepo.findById(Long.parseLong(subcategoryId)).ifPresent(p::setSubCategory);
-        if (brandId != null)
-            brandRepo.findById(Long.parseLong(brandId)).ifPresent(p::setBrand);
+        Long parsedSubId = parseId(subcategoryId);
+        if (parsedSubId != null)
+            subCatRepo.findById(parsedSubId).ifPresent(p::setSubCategory);
+        Long parsedBrandId = parseId(brandId);
+        if (parsedBrandId != null)
+            brandRepo.findById(parsedBrandId).ifPresent(p::setBrand);
 
         if (pic != null && !pic.isEmpty()) {
             List<String> picPaths = new ArrayList<>();

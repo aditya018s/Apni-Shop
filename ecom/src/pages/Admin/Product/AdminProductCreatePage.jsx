@@ -11,8 +11,8 @@ import ImageValidator from "../../../Validators/ImageValidator";
 
 import {
   getProduct,
-  createProduct,
 } from "../../../Redux/ActionCreators/ProductActionCreator";
+import { invalidateCollectionCache } from "../../../Redux/catalogCache";
 import { getMaincategory } from "../../../Redux/ActionCreators/MaincategoryActionCreator";
 import { getSubcategory } from "../../../Redux/ActionCreators/SubcategoryActionCreator";
 import { getBrand } from "../../../Redux/ActionCreators/BrandActionCreator";
@@ -81,6 +81,8 @@ export default function AdminProductCreatePage() {
   });
 
   let [show, setShow] = useState(false);
+  let [saving, setSaving] = useState(false);
+  let [submitError, setSubmitError] = useState("");
 
   let MaincategoryStateData = useSelector(
     (state) => state.MaincategoryStateData,
@@ -127,40 +129,43 @@ export default function AdminProductCreatePage() {
     setData({ ...data, [key]: arr });
   }
 
-  function postData(e) {
+  async function postData(e) {
     e.preventDefault();
+    if (saving) return;
 
     let error = Object.values(errorMessage).find((x) => x !== "");
     if (error) {
       setShow(true);
-    } else {
-      //     let bp=parseInt(data.basePrice)
-      //     let d=parseInt(data.discount)
-      //     let fp=parseInt(bp-bp*d/100)
-      //     let sc=parseInt(data.stockQuantity)
-      //     // dispatch(createProduct({ ...data,
-      //     maincategory:data.maincategory?data.maincategory:MaincategoryStateData[0].name,
-      //     subcategory:data.subcategory?data.subcategory:SubcategoryStateData[0].name,
-      //     brand:data.brand?data.brand:BrandStateData[0].name,
-      //     basePrice:bp,
-      //     discount:d,
-      //     finalPrice:fp,
-      //     stockQuantity:sc,
-      //     description:rte.getHTMLCode()
-      //  }));
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      localStorage.clear();
+      navigate("/login");
+      return;
+    }
+
+    setSaving(true);
+    setSubmitError("");
+    try {
+      const activeMain = MaincategoryStateData.filter((x) => x && x.status);
+      const activeSub = SubcategoryStateData.filter((x) => x && x.status);
+      const activeBrands = BrandStateData.filter((x) => x && x.status);
+
+      const maincategoryId = data.maincategory || activeMain[0]?.id || "";
+      const subcategoryId = data.subcategory || activeSub[0]?.id || "";
+      const brandId = data.brand || activeBrands[0]?.id || "";
 
       let fp = parseInt(
         data.basePrice - (data.basePrice * data.discount) / 100,
-      );
+      ) || 0;
 
       let formData = new FormData();
       formData.append("name", data.name);
-      formData.append("maincategoryId", data.maincategory);
-      formData.append("subcategoryId", data.subcategory);
-      formData.append(
-        "brandId",
-        data.brand ? data.brand : BrandStateData[0].id,
-      );
+      if (maincategoryId !== "") formData.append("maincategoryId", maincategoryId);
+      if (subcategoryId !== "") formData.append("subcategoryId", subcategoryId);
+      if (brandId !== "") formData.append("brandId", brandId);
       data.color.forEach((c) => formData.append("color", c));
       data.size.forEach((s) => formData.append("size", s));
       formData.append("basePrice", data.basePrice);
@@ -168,17 +173,46 @@ export default function AdminProductCreatePage() {
       formData.append("finalPrice", fp);
       formData.append("stock", data.stock);
       formData.append("stockQuantity", data.stockQuantity);
-      formData.append("description", rte.getHTMLCode());
+      formData.append("description", rte && typeof rte.getHTMLCode === "function" ? rte.getHTMLCode() : "");
       data.pic.forEach((p) => formData.append("pic", p));
       formData.append("status", data.status);
-      dispatch(createProduct(formData));
+
+      const response = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/product`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.clear();
+        navigate("/login");
+        return;
+      }
+
+      const resBody = await response.json().catch(() => null);
+      if (!response.ok || !resBody || !resBody.id) {
+        setSubmitError(resBody?.message || resBody?.msg || "Failed to create product. Please check fields & image sizes (<10MB).");
+        return;
+      }
+
+      invalidateCollectionCache("product");
+      dispatch(getProduct());
       navigate("/admin/product");
+    } catch (err) {
+      console.error("Create product error:", err);
+      setSubmitError("Network error while saving product. Please try again.");
+    } finally {
+      setSaving(false);
     }
   }
 
   useEffect(() => {
-    rte = new window.RichTextEditor(refdiv.current);
-    rte.setHTMLCode("");
+    if (window.RichTextEditor && refdiv.current) {
+      rte = new window.RichTextEditor(refdiv.current);
+      rte.setHTMLCode("");
+    }
   }, []);
 
   useEffect(() => {
@@ -237,7 +271,6 @@ export default function AdminProductCreatePage() {
                   className="form-select border-primary "
                 >
                   {MaincategoryStateData.filter((x) => x.status).map((item) => {
-                    // return <option key={item.id} >{item.name}</option>
                     return (
                       <option key={item.id} value={item.id}>
                         {item.name}
@@ -245,9 +278,6 @@ export default function AdminProductCreatePage() {
                     );
                   })}
                 </select>
-                {show && errorMessage.name && (
-                  <p className="text-danger">{errorMessage.name}</p>
-                )}
               </div>
 
               <div className="col-md-3 mb-3">
@@ -257,8 +287,9 @@ export default function AdminProductCreatePage() {
                   onChange={getInputData}
                   className="form-select border-primary "
                 >
-                  {SubcategoryStateData.filter((x) => x.status).map((item) => {
-                    // return <option key={item.id} >{item.name}</option>
+                  {SubcategoryStateData.filter((x) => x.status).length === 0 ? (
+                    <option value="">No subcategories found</option>
+                  ) : SubcategoryStateData.filter((x) => x.status).map((item) => {
                     return (
                       <option key={item.id} value={item.id}>
                         {item.name}
@@ -266,9 +297,6 @@ export default function AdminProductCreatePage() {
                     );
                   })}
                 </select>
-                {show && errorMessage.name && (
-                  <p className="text-danger">{errorMessage.name}</p>
-                )}
               </div>
 
               <div className="col-md-3 mb-3">
@@ -279,7 +307,6 @@ export default function AdminProductCreatePage() {
                   className="form-select border-primary "
                 >
                   {BrandStateData.filter((x) => x.status).map((item) => {
-                    // return <option key={item.id} >{item.name}</option>
                     return (
                       <option key={item.id} value={item.id}>
                         {item.name}
@@ -287,9 +314,6 @@ export default function AdminProductCreatePage() {
                     );
                   })}
                 </select>
-                {show && errorMessage.name && (
-                  <p className="text-danger">{errorMessage.name}</p>
-                )}
               </div>
 
               <div className="col-md-3 mb-3">
@@ -302,9 +326,6 @@ export default function AdminProductCreatePage() {
                   <option value="1">In Stock</option>
                   <option value="0">Out of Stock</option>
                 </select>
-                {show && errorMessage.name && (
-                  <p className="text-danger">{errorMessage.name}</p>
-                )}
               </div>
 
               <div className="col-12 mb-3">
@@ -457,9 +478,15 @@ export default function AdminProductCreatePage() {
                 </select>
               </div>
 
+              {submitError && (
+                <div className="col-12 mb-3">
+                  <div className="alert alert-danger py-2 mb-0">{submitError}</div>
+                </div>
+              )}
+
               <div className="col-12 mb-3">
-                <button type="submit" className="btn btn-primary w-100">
-                  Create
+                <button type="submit" className="btn btn-primary w-100" disabled={saving}>
+                  {saving ? "Creating Product..." : "Create"}
                 </button>
               </div>
             </div>

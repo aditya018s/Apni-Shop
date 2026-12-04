@@ -5,20 +5,16 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import AdminSidebar from "../../../component/Admin/AdminSidebar";
 import InvoiceModal from "../../../component/User/InvoiceModal";
 
-import { getCheckout, updateCheckout, } from "../../../Redux/ActionCreators/CheckoutActionCreator";
-
-import DataTable from "datatables.net-dt";
-import "datatables.net-dt/css/dataTables.dataTables.min.css";
-
+import { getCheckout } from "../../../Redux/ActionCreators/CheckoutActionCreator";
 
 export default function AdminCheckoutShowPage() {
   let { id } = useParams()
   let [data, setData] = useState({})
-  let [flag, setFlag] = useState(false)
   let [orderStatus, setOrderStatus] = useState("")
   let [paymentStatus, setPaymentStatus] = useState("")
+  let [saving, setSaving] = useState(false)
+  let [statusMessage, setStatusMessage] = useState({ type: "", text: "" })
   let [showInvoice, setShowInvoice] = useState(false)
-
 
   let CheckoutStateData = useSelector(
     (state) => state.CheckoutStateData,
@@ -27,34 +23,58 @@ export default function AdminCheckoutShowPage() {
   let dispatch = useDispatch();
   let navigate = useNavigate()
 
-
-
-  function updateRecord() {
-    data.orderStatus = orderStatus
-    data.paymentStatus = paymentStatus
-    dispatch(updateCheckout({ ...data }))
-    setFlag(!flag)
-
+  async function updateRecord() {
+    if (!data?.id || saving) return
+    setSaving(true)
+    setStatusMessage({ type: "", text: "" })
+    try {
+      const response = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/checkout/${data.id}`, {
+        method: "PUT",
+        headers: {
+          "content-type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
+        },
+        body: JSON.stringify({
+          orderStatus,
+          paymentStatus
+        })
+      })
+      if (response.status === 401 || response.status === 403) {
+        localStorage.clear()
+        navigate("/login")
+        return
+      }
+      const updated = await response.json().catch(() => null)
+      if (!response.ok || !updated || !updated.id) {
+        setStatusMessage({ type: "danger", text: updated?.message || updated?.msg || "Failed to update order status." })
+        return
+      }
+      setData(updated)
+      setOrderStatus(updated.orderStatus || orderStatus)
+      setPaymentStatus(updated.paymentStatus || paymentStatus)
+      setStatusMessage({ type: "success", text: "Order status updated successfully!" })
+      dispatch(getCheckout())
+    } catch (err) {
+      setStatusMessage({ type: "danger", text: "Network error while updating status." })
+    } finally {
+      setSaving(false)
+    }
   }
 
   useEffect(() => {
-    (() => {
-      dispatch(getCheckout());
+    dispatch(getCheckout());
+  }, [dispatch]);
 
-      if (CheckoutStateData.length) {
-        let item = CheckoutStateData.find(x => String(x.id) === String(id))
-        if (item){
-          setData({ ...item })
-          setOrderStatus(item.orderStatus)
-          setPaymentStatus(item.paymentStatus)
-        }
-        else
-          navigate("/admin/checkout")
+  useEffect(() => {
+    if (Array.isArray(CheckoutStateData) && CheckoutStateData.length) {
+      let item = CheckoutStateData.find(x => x && String(x.id) === String(id))
+      if (item) {
+        setData({ ...item })
+        setOrderStatus(item.orderStatus || "Order has been Placed")
+        setPaymentStatus(item.paymentStatus || "Pending")
       }
-
-    })();
-
-  }, [CheckoutStateData.length]);
+    }
+  }, [CheckoutStateData, id]);
 
   return (
     <div className="container-fluid my-3">
@@ -95,18 +115,17 @@ export default function AdminCheckoutShowPage() {
                 <th>OrderStatus</th>
                 <td>
                   {data.orderStatus}
-                  {data.orderStatus!=="Delivered"?
+                  {data.orderStatus !== "Delivered" ?
                   <select className="mt-3 form-select border-primary" value={orderStatus} onChange={(e)=>setOrderStatus(e.target.value)}>
-                    <option >Order has Been Placed</option>
-                    <option >Order Has been Packed</option>
-                    <option >Order is ready to ship </option>
-                    <option >Order has Been Shipped</option>
-                    <option >Order is in  Transit</option>
-                    <option >Order has Been Reached to the Final Delivery Station</option>
-                    <option >Order Out for Delivery</option>
-                    <option >Order has Been Delivered</option>
-                    <option >Delivered</option>
-                  </select>:null}
+                    <option value="Order has been Placed">Order has been Placed</option>
+                    <option value="Order Has been Packed">Order Has been Packed</option>
+                    <option value="Order is ready to ship">Order is ready to ship</option>
+                    <option value="Order has Been Shipped">Order has Been Shipped</option>
+                    <option value="Order is in Transit">Order is in Transit</option>
+                    <option value="Order has Been Reached to the Final Delivery Station">Order has Been Reached to the Final Delivery Station</option>
+                    <option value="Order Out for Delivery">Order Out for Delivery</option>
+                    <option value="Delivered">Delivered</option>
+                  </select> : null}
 
                 </td>
               </tr>
@@ -118,11 +137,12 @@ export default function AdminCheckoutShowPage() {
               <tr>
                 <th>Payment Status</th>
                 <td>{data.paymentStatus}
-                   {data.paymentStatus!=="Done"?
+                   {data.paymentStatus !== "Done" && data.paymentStatus !== "Success" ?
                   <select className="mt-3 form-select border-primary" value={paymentStatus} onChange={(e)=>setPaymentStatus(e.target.value)}>
-                    <option>Pending</option>
-                    <option>Done</option>
-                  </select>:null}
+                    <option value="Pending">Pending</option>
+                    <option value="Done">Done</option>
+                    <option value="Success">Success</option>
+                  </select> : null}
                 </td>
               </tr>
               <tr>
@@ -141,8 +161,17 @@ export default function AdminCheckoutShowPage() {
                 <th>Date</th>
                 <td>{new Date(data.date).toLocaleDateString()}</td>
               </tr>
-              <tr>              
-                <td colSpan={2}>{data.orderStatus!=="Delivered" || data.paymentStatus==='Pending' ? <button className="btn btn-primary w-100" onClick={updateRecord}>Update Status</button> : null}</td>
+              <tr>
+                <td colSpan={2}>
+                  {statusMessage.text && (
+                    <div className={`alert alert-${statusMessage.type} py-2 mb-2`}>{statusMessage.text}</div>
+                  )}
+                  {(data.orderStatus !== "Delivered" || (data.paymentStatus !== "Done" && data.paymentStatus !== "Success")) ? (
+                    <button className="btn btn-primary w-100" disabled={saving} onClick={updateRecord}>
+                      {saving ? "Updating Status..." : "Update Status"}
+                    </button>
+                  ) : null}
+                </td>
               </tr>
             </tbody>
           </table>

@@ -91,15 +91,22 @@ export default function Navbar() {
     }, [])
 
     let currentUserId = localStorage.getItem("userid")
+    let loadedUserRef = useRef(null)
     let cartCount = Array.isArray(CartStateData) ? CartStateData.filter(x => String(x.user) === String(currentUserId)).length : 0
     let wishlistCount = Array.isArray(WishlistStateData) ? WishlistStateData.filter(x => String(x.user) === String(currentUserId)).length : 0
 
     useEffect(() => {
-        if (localStorage.getItem("login")) {
+        const isLoggedIn = Boolean(localStorage.getItem("login") && localStorage.getItem("token") && currentUserId)
+        if (!isLoggedIn) {
+            loadedUserRef.current = null
+            return
+        }
+        if (loadedUserRef.current !== currentUserId) {
+            loadedUserRef.current = currentUserId
             dispatch(getCart())
             dispatch(getWishlist())
         }
-    }, [dispatch])
+    }, [dispatch, currentUserId, location.pathname])
 
     useEffect(() => {
         (() => {

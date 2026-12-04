@@ -183,10 +183,12 @@ public class CheckoutServiceImpl implements CheckoutService {
     }
 
     @Override
-    public Checkout updateStatus(Long id, Map<String, String> payload) {
+    @Transactional
+    public Checkout updateStatus(Long id, Map<String, Object> payload) {
         Checkout order = repo.findById(id).orElseThrow();
-        if (payload.get("orderStatus") != null) {
-            order.setOrderStatus(payload.get("orderStatus"));
+        String newOrderStatus = strVal(payload, "orderStatus");
+        if (newOrderStatus != null && !newOrderStatus.isBlank()) {
+            order.setOrderStatus(newOrderStatus);
             try {
                 String email = order.getDeliveryAddress() != null ? order.getDeliveryAddress().getEmail() : (order.getUser() != null ? order.getUser().getEmail() : null);
                 if (email != null) {
@@ -194,10 +196,19 @@ public class CheckoutServiceImpl implements CheckoutService {
                 }
             } catch (Exception ignored) {}
         }
-        if (payload.get("paymentStatus") != null) {
-            order.setPaymentStatus(payload.get("paymentStatus"));
+        String newPaymentStatus = strVal(payload, "paymentStatus");
+        if (newPaymentStatus != null && !newPaymentStatus.isBlank()) {
+            order.setPaymentStatus(newPaymentStatus);
         }
-        return repo.save(order);
+        Checkout saved = repo.save(order);
+        if (saved.getItems() != null) {
+            saved.getItems().forEach(item -> {
+                if (item.getProduct() != null) {
+                    item.getProduct().getName();
+                }
+            });
+        }
+        return saved;
     }
 
     @Override

@@ -31,8 +31,11 @@ export default function AdminProductPage() {
     let time = (() => {
       dispatch(getProduct());
 
-      if (ProductStateData.length) setData(ProductStateData);
-      else setData([]);
+      if (Array.isArray(ProductStateData) && ProductStateData.length) {
+        setData(ProductStateData.filter(x => x && x.id));
+      } else {
+        setData([]);
+      }
 
       let time = setTimeout(() => {
         new DataTable("#myTable");
