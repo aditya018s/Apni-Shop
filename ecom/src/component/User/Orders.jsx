@@ -114,7 +114,11 @@ export default function Orders() {
   useEffect(() => {
     if (Array.isArray(CheckoutStateData)) {
       let currentUserId = localStorage.getItem("userid")
-      setOrder(CheckoutStateData.filter(x => String(x.user?.id || x.user) === String(currentUserId)))
+      setOrder(
+        CheckoutStateData
+          .filter(x => x && String(x.user?.id || x.user) === String(currentUserId))
+          .sort((a, b) => (b.id || 0) - (a.id || 0))
+      )
     }
   }, [CheckoutStateData])
 
@@ -244,6 +248,7 @@ export default function Orders() {
 
                     <tbody>
                       {item.products?.map((p, index) => {
+                        const pid = p.productId || p.product?.id || p.product
                         return <tr key={index}>
                           <td>
                             <Link to={`${import.meta.env.VITE_APP_IMAGE_SERVER}${p.pic}`} target='_blank' rel='noreferrer'>
@@ -257,8 +262,8 @@ export default function Orders() {
                           <td>&#8377;{p.price}</td>
                           <td>{p.qty}</td>
                           <td>&#8377;{p.total}</td>
-                          <td><Link to={`/product/${p.product}`} className='btn btn-sm btn-primary'>Buy Again</Link></td>
-                          <td>{item.orderStatus === "Delivered" ? (Array.isArray(reviews) && reviews.find(x => x.product === p.product)) ? <button className='btn btn-sm btn-success' onClick={() => setUpdateOptions(p.product)}>Update Review</button> : <button className='btn btn-sm btn-primary' onClick={() => setCreateOptions(p.product, p.name)}>Write Review</button> : null}</td>
+                          <td><Link to={`/product/${pid}`} className='btn btn-sm btn-primary'>Buy Again</Link></td>
+                          <td>{item.orderStatus === "Delivered" ? (Array.isArray(reviews) && reviews.find(x => String(x.productId || x.product) === String(pid))) ? <button className='btn btn-sm btn-success' onClick={() => setUpdateOptions(pid)}>Update Review</button> : <button className='btn btn-sm btn-primary' onClick={() => setCreateOptions(pid, p.name)}>Write Review</button> : null}</td>
                         </tr>
                       })}
                     </tbody>
@@ -267,10 +272,12 @@ export default function Orders() {
                 </div>
 
                 <div className="d-md-none d-flex flex-column gap-2 mt-2">
-                  {item.products?.map((p, index) => (
+                  {item.products?.map((p, index) => {
+                    const pid = p.productId || p.product?.id || p.product
+                    return (
                     <div key={index} className="border rounded-3 p-3 bg-white">
                       <div className="d-flex gap-3 align-items-start">
-                        <Link to={`/product/${p.product}`} className="flex-shrink-0">
+                        <Link to={`/product/${pid}`} className="flex-shrink-0">
                           <img src={`${import.meta.env.VITE_APP_IMAGE_SERVER}${p.pic}`} className="rounded-2 border bg-light" style={{ width: 60, height: 60, objectFit: "contain" }} alt={p.name} />
                         </Link>
                         <div className="flex-grow-1 min-width-0">
@@ -287,17 +294,18 @@ export default function Orders() {
                         </div>
                       </div>
                       <div className="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">
-                        <Link to={`/product/${p.product}`} className="btn btn-sm btn-primary flex-grow-1">Buy Again</Link>
+                        <Link to={`/product/${pid}`} className="btn btn-sm btn-primary flex-grow-1">Buy Again</Link>
                         {item.orderStatus === "Delivered" && (
-                          (Array.isArray(reviews) && reviews.find(x => x.product === p.product)) ? (
-                            <button className="btn btn-sm btn-success flex-grow-1" onClick={() => setUpdateOptions(p.product)}>Update Review</button>
+                          (Array.isArray(reviews) && reviews.find(x => String(x.productId || x.product) === String(pid))) ? (
+                            <button className="btn btn-sm btn-success flex-grow-1" onClick={() => setUpdateOptions(pid)}>Update Review</button>
                           ) : (
-                            <button className="btn btn-sm btn-outline-primary flex-grow-1" onClick={() => setCreateOptions(p.product, p.name)}>Write Review</button>
+                            <button className="btn btn-sm btn-outline-primary flex-grow-1" onClick={() => setCreateOptions(pid, p.name)}>Write Review</button>
                           )
                         )}
                       </div>
                     </div>
-                  ))}
+                    )
+                  })}
                 </div>
               </div>
             </div>

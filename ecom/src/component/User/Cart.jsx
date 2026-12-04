@@ -3,13 +3,14 @@ import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { getCart, deleteCart, updateCart } from "../../Redux/ActionCreators/CartActionCreator"
-import { createCheckout } from "../../Redux/ActionCreators/CheckoutActionCreator"
+import { getCheckout } from "../../Redux/ActionCreators/CheckoutActionCreator"
 
 export default function Cart({ title, selected }) {
   let [data, setData] = useState([])
   let [subtotal, setSubtotal] = useState(0)
   let [shipping, setShippng] = useState(0)
   let [total, setTotal] = useState(0)
+  let [placingOrder, setPlacingOrder] = useState(false)
   let [couponCode, setCouponCode] = useState("")
   let [couponDiscount, setCouponDiscount] = useState(0)
   let [appliedCoupon, setAppliedCoupon] = useState("")
@@ -61,7 +62,55 @@ export default function Cart({ title, selected }) {
     })
   }
 
+  async function submitOrder(orderPayload) {
+    const token = localStorage.getItem("token")
+    const userId = localStorage.getItem("userid")
+    if (!token || !userId) {
+      localStorage.clear()
+      alert("Please sign in to place your order.")
+      navigate("/login")
+      return false
+    }
+
+    setPlacingOrder(true)
+    try {
+      const res = await fetch(`${import.meta.env.VITE_APP_BACKEND_SERVER}/checkout`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(orderPayload)
+      })
+
+      if (res.status === 401 || res.status === 403) {
+        localStorage.clear()
+        alert("Your session has expired. Please sign in again to place your order.")
+        navigate("/login")
+        return false
+      }
+
+      const resData = await res.json().catch(() => null)
+      if (!res.ok || !resData || !resData.id) {
+        alert(resData?.msg || "Could not place your order. Please try again.")
+        return false
+      }
+
+      dispatch(getCart())
+      dispatch(getCheckout())
+      navigate("/order-confirmation")
+      return true
+    } catch (err) {
+      console.error("Order placement error:", err)
+      alert("Network error while placing order. Please try again.")
+      return false
+    } finally {
+      setPlacingOrder(false)
+    }
+  }
+
   async function placeOrder() {
+    if (placingOrder) return
     if (!data.length) {
       alert("Your cart is empty!")
       return
@@ -128,7 +177,7 @@ export default function Cart({ title, selected }) {
             })
           })
 
-          let item = {
+          await submitOrder({
             userId: localStorage.getItem("userid"),
             user: localStorage.getItem("userid"),
             orderStatus: "Order has been Placed",
@@ -140,9 +189,7 @@ export default function Cart({ title, selected }) {
             total: total,
             date: new Date(),
             products: data
-          }
-          dispatch(createCheckout(item))
-          navigate("/order-confirmation")
+          })
           return
         }
 
@@ -176,7 +223,7 @@ export default function Cart({ title, selected }) {
                 })
               })
 
-              let item = {
+              await submitOrder({
                 userId: localStorage.getItem("userid"),
                 user: localStorage.getItem("userid"),
                 orderStatus: "Order has been Placed",
@@ -188,9 +235,7 @@ export default function Cart({ title, selected }) {
                 total: total,
                 date: new Date(),
                 products: data
-              }
-              dispatch(createCheckout(item))
-              navigate("/order-confirmation")
+              })
             } catch (vErr) {
               console.error("Verification error:", vErr)
               alert("Payment verification encountered an issue.")
@@ -209,7 +254,7 @@ export default function Cart({ title, selected }) {
       }
     } else {
       // Cash on Delivery
-      let item = {
+      await submitOrder({
         userId: localStorage.getItem("userid"),
         user: localStorage.getItem("userid"),
         orderStatus: "Order has been Placed",
@@ -221,9 +266,7 @@ export default function Cart({ title, selected }) {
         total: total,
         date: new Date(),
         products: data
-      }
-      dispatch(createCheckout(item))
-      navigate("/order-confirmation")
+      })
     }
   }
 
@@ -413,8 +456,7 @@ export default function Cart({ title, selected }) {
             </div>
 
             <div className='row'>
-              <div className="col-lg-6">
-              </div>
+              {title === "Cart" && <div className="col-lg-6"></div>}
               <div className={`${title === "Cart" ? "col-lg-6" : "col-12"} mb-4`}>
                 <div className="card border-0 bg-light p-3 shadow-sm">
                   <h6 className="fw-bold text-dark mb-2">
@@ -447,7 +489,7 @@ export default function Cart({ title, selected }) {
                   )}
                 </div>
               </div>
-              <div className="col-lg-6">
+              <div className={title === "Cart" ? "col-lg-6" : "col-12"}>
                 <div className="card shadow-sm border-0 rounded-4 p-4">
                   <h6 className="fw-bold text-dark mb-3">Order Summary</h6>
                   <div className="d-flex justify-content-between mb-2">
@@ -477,8 +519,8 @@ export default function Cart({ title, selected }) {
                         <i className="bi bi-shield-lock"></i> Proceed to Checkout
                       </Link>
                     ) : (
-                      <button className='btn btn-primary rounded-pill py-3 w-100 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2' onClick={placeOrder}>
-                        <i className="bi bi-bag-check"></i> Place Order Now
+                      <button className='btn btn-primary rounded-pill py-3 w-100 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2' disabled={placingOrder} onClick={placeOrder}>
+                        <i className="bi bi-bag-check"></i> {placingOrder ? "Placing Order..." : "Place Order Now"}
                       </button>
                     )}
                   </div>

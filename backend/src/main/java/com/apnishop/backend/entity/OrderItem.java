@@ -1,11 +1,14 @@
 package com.apnishop.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "order_items")
@@ -26,6 +29,13 @@ public class OrderItem {
     private String pic;
     private Double total;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "checkout_id")
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Checkout checkout;
+
     @ManyToOne
     @JoinColumn(name = "product_id")
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -44,5 +54,10 @@ public class OrderItem {
     @JsonProperty("productId")
     public Long getProductId() {
         return product != null ? product.getId() : null;
+    }
+
+    @JsonProperty("brand")
+    public String getBrand() {
+        return product != null && product.getBrand() != null ? product.getBrand().getName() : "";
     }
 }

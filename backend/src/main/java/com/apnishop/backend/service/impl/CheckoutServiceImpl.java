@@ -31,9 +31,56 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Autowired private com.apnishop.backend.service.EmailService emailService;
 
     @Override
+    @Transactional(readOnly = true)
     public List<Checkout> getOrders(Long userid) {
-        if (userid != null) return repo.findByUserId(userid);
-        return repo.findAll();
+        List<Checkout> orders = userid != null ? repo.findByUserId(userid) : repo.findAll();
+        orders.forEach(o -> {
+            if (o.getItems() != null) {
+                o.getItems().forEach(item -> {
+                    if (item.getProduct() != null) {
+                        item.getProduct().getName();
+                    }
+                });
+            }
+        });
+        return orders;
+    }
+
+    private String strVal(Map<?, ?> map, String key) {
+        Object val = map.get(key);
+        return val != null ? val.toString() : null;
+    }
+
+    private OrderItem buildOrderItem(Checkout order, Product p, int qty, String color, String size, Map<?, ?> fallbackMap) {
+        OrderItem item = new OrderItem();
+        item.setCheckout(order);
+        item.setProduct(p);
+        item.setQuantity(Math.max(1, qty));
+        item.setColor(color);
+        item.setSize(size);
+
+        if (p != null) {
+            item.setProductName(p.getName());
+            double price = p.getFinalPrice() != null ? p.getFinalPrice() : (p.getBasePrice() != null ? p.getBasePrice() : 0.0);
+            item.setPrice(price);
+            item.setTotal(price * item.getQuantity());
+            if (p.getPic() != null && !p.getPic().isEmpty()) {
+                item.setPic(p.getPic().get(0));
+            }
+            if (p.getStockQuantity() != null) {
+                int newQty = Math.max(0, p.getStockQuantity() - item.getQuantity());
+                p.setStockQuantity(newQty);
+                p.setStock(newQty > 0);
+                productRepo.save(p);
+            }
+        } else if (fallbackMap != null) {
+            item.setProductName(strVal(fallbackMap, "name"));
+            double price = fallbackMap.get("price") != null ? Double.parseDouble(fallbackMap.get("price").toString()) : 0.0;
+            item.setPrice(price);
+            item.setTotal(price * item.getQuantity());
+            item.setPic(strVal(fallbackMap, "pic"));
+        }
+        return item;
     }
 
     @Override
@@ -58,17 +105,15 @@ public class CheckoutServiceImpl implements CheckoutService {
         Long userId = Long.parseLong(userVal.toString());
         userRepo.findById(userId).ifPresent(order::setUser);
 
-        if (payload.get("deliveryAddress") != null) {
-            @SuppressWarnings("unchecked")
-            Map<String, String> addr = (Map<String, String>) payload.get("deliveryAddress");
+        if (payload.get("deliveryAddress") instanceof Map<?, ?> addr) {
             Address a = new Address();
-            a.setName(addr.get("name"));
-            a.setPhone(addr.get("phone"));
-            a.setEmail(addr.get("email"));
-            a.setAddress(addr.get("address"));
-            a.setPin(addr.get("pin"));
-            a.setCity(addr.get("city"));
-            a.setState(addr.get("state"));
+            a.setName(strVal(addr, "name"));
+            a.setPhone(strVal(addr, "phone"));
+            a.setEmail(strVal(addr, "email"));
+            a.setAddress(strVal(addr, "address"));
+            a.setPin(strVal(addr, "pin"));
+            a.setCity(strVal(addr, "city"));
+            a.setState(strVal(addr, "state"));
             order.setDeliveryAddress(a);
         }
 
@@ -76,35 +121,34 @@ public class CheckoutServiceImpl implements CheckoutService {
         List<OrderItem> orderItems = new ArrayList<>();
         double calculatedSubtotal = 0.0;
 
-        for (Cart c : cartItems) {
-            OrderItem item = new OrderItem();
-            item.setProduct(c.getProduct());
-            item.setQuantity(c.getQuantity());
-            item.setColor(c.getColor());
-            item.setSize(c.getSize());
-
-            if (c.getProduct() != null) {
-                Product p = c.getProduct();
-                item.setProductName(p.getName());
-                double price = p.getFinalPrice() != null ? p.getFinalPrice() : (p.getBasePrice() != null ? p.getBasePrice() : 0.0);
-                item.setPrice(price);
-                double total = price * c.getQuantity();
-                item.setTotal(total);
-                calculatedSubtotal += total;
-
-                if (p.getPic() != null && !p.getPic().isEmpty()) {
-                    item.setPic(p.getPic().get(0));
-                }
-
-                // Safely deduct inventory stock
-                if (p.getStockQuantity() != null) {
-                    int newQty = Math.max(0, p.getStockQuantity() - c.getQuantity());
-                    p.setStockQuantity(newQty);
-                    p.setStock(newQty > 0);
-                    productRepo.save(p);
+        if (!cartItems.isEmpty()) {
+            for (Cart c : cartItems) {
+                int qty = c.getQuantity() != null ? c.getQuantity() : 1;
+                OrderItem item = buildOrderItem(order, c.getProduct(), qty, c.getColor(), c.getSize(), null);
+                calculatedSubtotal += (item.getTotal() != null ? item.getTotal() : 0.0);
+                orderItems.add(item);
+            }
+        } else if (payload.get("products") instanceof List<?> payloadProducts && !payloadProducts.isEmpty()) {
+            for (Object obj : payloadProducts) {
+                if (obj instanceof Map<?, ?> prodMap) {
+                    Object pidObj = prodMap.get("productId") != null ? prodMap.get("productId") : prodMap.get("product");
+                    Product p = null;
+                    if (pidObj != null) {
+                        try {
+                            p = productRepo.findById(Long.parseLong(pidObj.toString())).orElse(null);
+                        } catch (NumberFormatException ignored) {}
+                    }
+                    int qty = prodMap.get("qty") != null ? Integer.parseInt(prodMap.get("qty").toString())
+                            : (prodMap.get("quantity") != null ? Integer.parseInt(prodMap.get("quantity").toString()) : 1);
+                    OrderItem item = buildOrderItem(order, p, qty, strVal(prodMap, "color"), strVal(prodMap, "size"), prodMap);
+                    calculatedSubtotal += (item.getTotal() != null ? item.getTotal() : 0.0);
+                    orderItems.add(item);
                 }
             }
-            orderItems.add(item);
+        }
+
+        if (orderItems.isEmpty()) {
+            throw new IllegalArgumentException("Your cart is empty. Cannot place order without items.");
         }
 
         order.setItems(orderItems);

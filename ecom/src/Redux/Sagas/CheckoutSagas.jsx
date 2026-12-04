@@ -25,13 +25,17 @@ function* createSaga(action) {
 }
 
 function* getSaga() {
-  //worker sagafunction* getSaga() {
+  let userid = localStorage.getItem("userid");
+  let token = localStorage.getItem("token");
+  if (!userid || !token) {
+    yield put({ type: GET_CHECKOUT_RED, payload: [] });
+    return;
+  }
   let role = localStorage.getItem("role");
   let response;
   if (role === "admin" || role === "superadmin") {
       response = yield getRecord("checkout");
   } else {
-      let userid = localStorage.getItem("userid");
       response = yield getRecord(`checkout?userid=${userid}`);
   }
   yield put({ type: GET_CHECKOUT_RED, payload: response });

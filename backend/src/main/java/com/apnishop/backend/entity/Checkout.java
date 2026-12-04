@@ -48,8 +48,7 @@ public class Checkout {
     private User user;
 
     // items in this order
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "checkout_id")
+    @OneToMany(mappedBy = "checkout", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<OrderItem> items = new ArrayList<>();
 
     // Compatibility getters for frontend property names

@@ -3,6 +3,7 @@ package com.apnishop.backend.controller;
 import com.apnishop.backend.entity.Checkout;
 import com.apnishop.backend.service.CheckoutService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,8 +24,12 @@ public class CheckoutController {
 
     // Place order
     @PostMapping
-    public Checkout placeOrder(@RequestBody Map<String, Object> payload) {
-        return service.placeOrder(payload);
+    public ResponseEntity<?> placeOrder(@RequestBody Map<String, Object> payload) {
+        try {
+            return ResponseEntity.ok(service.placeOrder(payload));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("result", 0, "msg", e.getMessage()));
+        }
     }
 
     // Admin: update order status
